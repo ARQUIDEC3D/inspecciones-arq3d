@@ -1,5 +1,5 @@
 // Service Worker — Inspecciones ARQ 3D
-const CACHE_NAME = "arq3d-v1.3.2";
+const CACHE_NAME = "arq3d-v1.3.3";
 const SHELL_URLS = [
   "./",
   "./index.html",

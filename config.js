@@ -11,10 +11,36 @@ window.CONFIG = {
   TARGET_SYSTEM: "SPAP",
   SYSTEM_EMAIL: "intiinspecciones@gmail.com",
 
-  // Backend
-  API_URL: "https://script.google.com/macros/s/AKfycbyZrxEbEG4yK2m7JWIVCiZE8ftP2wsNHaTYspVN5LWPpMRr7IezTLauBo2ELEerT6X4/exec",
+  // Backend (Google Apps Script Web App /exec)
+  DEFAULT_API_URL: "https://script.google.com/macros/s/AKfycbyZrxEbEG4yK2m7JWIVCiZE8ftP2wsNHaTYspVN5LWPpMRr7IezTLauBo2ELEerT6X4/exec",
+  API_URL: (function() {
+    const defUrl = "https://script.google.com/macros/s/AKfycbyZrxEbEG4yK2m7JWIVCiZE8ftP2wsNHaTYspVN5LWPpMRr7IezTLauBo2ELEerT6X4/exec";
+    try {
+      const prevDef = localStorage.getItem("arq3d_api_url_default");
+      if (prevDef !== defUrl) {
+        // Si config.js cambió su URL oficial, limpiar caché vieja de localStorage para no quedar atrapado en un /exec obsoleto
+        localStorage.removeItem("arq3d_api_url");
+        localStorage.setItem("arq3d_api_url_default", defUrl);
+        return defUrl;
+      }
+      const saved = localStorage.getItem("arq3d_api_url");
+      if (saved && saved.trim().startsWith("https://")) return saved.trim();
+    } catch (e) {}
+    return defUrl;
+  })(),
   SHEET_ID: "1YhQreP_nFV7ERguaXKk5vw0Ozh6zQ3nkuXJKF2MpUIg",
   DRIVE_FOLDER_ID: "1l-g3q6lH2pJ8SBG4WuoCVTPs7yRvsa2q",
+
+  setApiUrl(nuevaUrl) {
+    const clean = String(nuevaUrl || "").trim();
+    if (!clean.startsWith("https://")) return false;
+    this.API_URL = clean;
+    try {
+      localStorage.setItem("arq3d_api_url_default", this.DEFAULT_API_URL);
+      localStorage.setItem("arq3d_api_url", clean);
+    } catch (e) {}
+    return true;
+  },
 
   // Límites
   MAX_FOTOS: 20,
@@ -24,7 +50,7 @@ window.CONFIG = {
   PIN_MAX_INTENTOS: 5,
   PIN_BLOQUEO_SEGUNDOS: 30,
   PIN_BLOQUEO_TOTAL_INTENTOS: 15,
-  AUTOSAVE_SEGUNDOS: 5,
+  AUTOSAVE_SEGUNDOS: 10,
   SESSION_DIAS: 7,
   MAX_CARACTERES_OBSERVACIONES: 1500,
   RESERVA_LEGAL_DEFAULT_PCT: 10,

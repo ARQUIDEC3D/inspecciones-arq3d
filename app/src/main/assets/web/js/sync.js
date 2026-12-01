@@ -205,9 +205,11 @@ window.SYNC = {
 
     const bodyPayload = { accion, token, datos };
 
-    // Usar text/plain evita el preflight OPTIONS CORS en Google Apps Script /exec manteniendo el JSON intacto
+    // Usar text/plain + credentials: omit evita preflight OPTIONS CORS y cookies en Google Apps Script /exec
     const resp = await fetch(apiUrl, {
       method: "POST",
+      mode: "cors",
+      credentials: "omit",
       redirect: "follow",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(bodyPayload)
@@ -230,7 +232,12 @@ window.SYNC = {
     if (!apiUrl) return { ok: false, mensaje: "URL no configurada" };
     try {
       const sep = apiUrl.includes("?") ? "&" : "?";
-      const resp = await fetch(`${apiUrl}${sep}accion=ping`, { method: "GET", redirect: "follow" });
+      const resp = await fetch(`${apiUrl}${sep}accion=ping`, {
+        method: "GET",
+        mode: "cors",
+        credentials: "omit",
+        redirect: "follow"
+      });
       if (!resp.ok) return { ok: false, mensaje: `Error HTTP ${resp.status}` };
       const data = await resp.json();
       return data;
