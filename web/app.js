@@ -4,27 +4,44 @@ window.APP = {
   pantallaActual: "inicio",
   modoVista: "campo", // "campo" (PWA móvil) | "panel" (Escritorio / Institucional)
 
+  _conTimeout(promesa, ms = 2500, etiqueta = "operación") {
+    return Promise.race([
+      promesa,
+      new Promise((_, reject) => setTimeout(() => reject(new Error(`Tiempo agotado en ${etiqueta}`)), ms))
+    ]);
+  },
+
+  ocultarPantallaCarga() {
+    window.__arq3dAppIniciado = true;
+    const loadingEl = document.getElementById("loading-screen");
+    if (loadingEl) loadingEl.style.display = "none";
+    const mainEl = document.getElementById("main-content-view");
+    if (mainEl) mainEl.style.display = "block";
+  },
+
   async init() {
     console.log("Inicializando Inspecciones ARQ 3D...");
 
     try {
       // 1. Cargar tema preferido primero para evitar parpadeo visual
-      const tema = localStorage.getItem("arq3d_tema") || "light";
-      document.documentElement.setAttribute("data-theme", tema);
+      try {
+        const tema = localStorage.getItem("arq3d_tema") || "light";
+        document.documentElement.setAttribute("data-theme", tema);
+      } catch (e) {}
 
-      // 2. Inicializar Base de Datos IndexedDB (con tolerancia a fallos de entorno)
+      // 2. Inicializar Base de Datos IndexedDB con timeout (evita congelamiento si está bloqueada)
       if (window.DB) {
         try {
-          await window.DB.init();
+          await this._conTimeout(window.DB.init(), 2500, "IndexedDB");
         } catch (dbErr) {
           console.warn("Advertencia inicializando IndexedDB:", dbErr);
         }
       }
 
-      // 3. Inicializar Catálogos en IndexedDB
+      // 3. Inicializar Catálogos en IndexedDB con timeout
       if (window.CATALOGOS_DEFAULT) {
         try {
-          await window.CATALOGOS_DEFAULT.initCatalogos();
+          await this._conTimeout(window.CATALOGOS_DEFAULT.initCatalogos(), 2500, "Catálogos");
         } catch (catErr) {
           console.warn("Advertencia inicializando catálogos:", catErr);
         }
@@ -50,12 +67,14 @@ window.APP = {
       if (window.SYNC) {
         window.SYNC.init();
       }
-      await this.cargarDatosDemostracionIniciales().catch(err => console.warn("Demo init:", err));
+      await this._conTimeout(this.cargarDatosDemostracionIniciales(), 2000, "Demo").catch(err => console.warn("Demo init:", err));
       this.navegarA("inicio");
     } catch (err) {
       console.error("Error crítico en inicialización:", err);
       this.actualizarVisibilidadNavegacion(false);
-      this.renderPantallaLogin(err.message || "Error inesperado al inicializar la aplicación.");
+      this.renderPantallaLogin(err?.message || "Error inesperado al inicializar la aplicación.");
+    } finally {
+      this.ocultarPantallaCarga();
     }
   },
 
@@ -294,6 +313,7 @@ window.APP = {
   },
 
   renderPantallaLogin(mensajeInicial = "") {
+    this.ocultarPantallaCarga();
     const mainEl = document.getElementById("main-content-view");
     if (!mainEl) return;
     this.actualizarVisibilidadNavegacion(false);
@@ -549,6 +569,7 @@ window.APP = {
   },
 
   navegarA(pantalla) {
+    this.ocultarPantallaCarga();
     if (!this.estaAutenticado()) {
       this.renderHeaderYSelectorRol();
       this.renderPantallaLogin("Inicie sesión para acceder a los módulos de Inspecciones ARQ 3D.");
@@ -681,6 +702,10 @@ window.APP = {
   }
 };
 
-document.addEventListener("DOMContentLoaded", () => {
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    window.APP.init();
+  });
+} else {
   window.APP.init();
-});
+}

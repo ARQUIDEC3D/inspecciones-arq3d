@@ -1,5 +1,5 @@
 // Service Worker — Inspecciones ARQ 3D
-const CACHE_NAME = "arq3d-v1.3.3";
+const CACHE_NAME = "arq3d-v1.3.4";
 const SHELL_URLS = [
   "./",
   "./index.html",
@@ -81,13 +81,13 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // Solo cachear peticiones GET del mismo origen con estrategia Network-First + fallback offline
+  // Solo cachear peticiones GET del mismo origen con estrategia Network-First (saltando caché HTTP) + fallback offline
   if (e.request.method !== "GET" || url.origin !== self.location.origin) {
     return;
   }
 
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: "no-store" })
       .then((resp) => {
         if (resp && resp.status === 200) {
           const respClone = resp.clone();

@@ -23,11 +23,18 @@
 
   <!-- Vista Principal Dinámica -->
   <main class="main-content">
-    <div id="main-content-view">
-      <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
-        Cargando Inspecciones ARQ 3D...
+    <div id="loading-screen" style="text-align: center; padding: 48px 16px; color: var(--text-secondary);">
+      <div style="font-size: 1.05rem; font-weight: 600; margin-bottom: 10px;">⏳ Cargando Inspecciones ARQ 3D...</div>
+      <div id="loading-failsafe" style="display: none; margin-top: 16px;">
+        <p style="font-size: 0.85rem; color: var(--danger); margin-bottom: 12px;">
+          La carga está tardando más de lo habitual (posible caché desactualizada del navegador).
+        </p>
+        <button type="button" class="btn btn-sm btn-primary" onclick="window.__limpiarCacheYRecargar()">
+          🔄 Limpiar caché y recargar
+        </button>
       </div>
     </div>
+    <div id="main-content-view" style="display: none;"></div>
   </main>
 
   <!-- Barra de Navegación Inferior Móvil (PWA Campo — visible solo con sesión activa) -->
@@ -57,6 +64,30 @@
   <!-- Leaflet Maps JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
+  <!-- Salvavidas si algún script queda bloqueado por caché antigua -->
+  <script>
+    window.__arq3dAppIniciado = false;
+    window.__limpiarCacheYRecargar = async function() {
+      try {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (e) {}
+      window.location.reload();
+    };
+    setTimeout(function() {
+      if (!window.__arq3dAppIniciado) {
+        var fs = document.getElementById('loading-failsafe');
+        if (fs) fs.style.display = 'block';
+      }
+    }, 5000);
+  </script>
+
   <!-- Scripts del sistema en orden estricto -->
   <script src="config.js"></script>
   <script src="js/utils.js"></script>
@@ -76,11 +107,13 @@
   <script src="js/panel/configuracion.js"></script>
   <script src="app.js"></script>
 
-  <!-- Registro del Service Worker -->
+  <!-- Registro y actualización automática del Service Worker -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => {
+        navigator.serviceWorker.register('./sw.js').then(reg => {
+          reg.update().catch(() => {});
+        }).catch(err => {
           console.warn('SW no disponible:', err);
         });
       });
