@@ -12,7 +12,7 @@ window.CONFIG = {
   SYSTEM_EMAIL: "intiinspecciones@gmail.com",
 
   // Backend
-  API_URL: "https://script.google.com/macros/s/AKfycbzgAbsiNVPJnJDsy8ajpFc-ZXRAthBuYDcf9vTJnXkccqLwtibM7Rvvuyn6jaUq7GFV/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycbyZrxEbEG4yK2m7JWIVCiZE8ftP2wsNHaTYspVN5LWPpMRr7IezTLauBo2ELEerT6X4/exec",
   SHEET_ID: "1YhQreP_nFV7ERguaXKk5vw0Ozh6zQ3nkuXJKF2MpUIg",
   DRIVE_FOLDER_ID: "1l-g3q6lH2pJ8SBG4WuoCVTPs7yRvsa2q",
 

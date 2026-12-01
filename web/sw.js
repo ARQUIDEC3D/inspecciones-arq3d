@@ -1,5 +1,5 @@
 // Service Worker — Inspecciones ARQ 3D
-const CACHE_NAME = "arq3d-v1.3.1";
+const CACHE_NAME = "arq3d-v1.3.2";
 const SHELL_URLS = [
   "./",
   "./index.html",
@@ -75,20 +75,33 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // Peticiones de API a Google Apps Script: no cachear respuestas de mutación
-  if (url.hostname.includes("script.google.com")) {
+  // Peticiones de API a Google Apps Script: ir siempre directo a la red sin cachear
+  if (url.hostname.includes("script.google.com") || url.hostname.includes("script.googleusercontent.com")) {
     e.respondWith(fetch(e.request));
     return;
   }
 
-  // Resto de recursos locales: Cache-first con fallback a network
+  // Solo cachear peticiones GET del mismo origen con estrategia Network-First + fallback offline
+  if (e.request.method !== "GET" || url.origin !== self.location.origin) {
+    return;
+  }
+
   e.respondWith(
-    caches.match(e.request).then((cached) => {
-      return cached || fetch(e.request).catch(() => {
-        if (e.request.destination === "document") {
-          return caches.match("./index.html");
+    fetch(e.request)
+      .then((resp) => {
+        if (resp && resp.status === 200) {
+          const respClone = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, respClone));
         }
-      });
-    })
+        return resp;
+      })
+      .catch(() => {
+        return caches.match(e.request).then((cached) => {
+          if (cached) return cached;
+          if (e.request.destination === "document") {
+            return caches.match("./index.html");
+          }
+        });
+      })
   );
 });

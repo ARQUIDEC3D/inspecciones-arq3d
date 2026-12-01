@@ -30,6 +30,8 @@ function getSheet(nombre) {
   }
   if (sheet.getLastRow() === 0) {
     inicializarCabeceras(sheet, nombre);
+  } else if (nombre === "INSPECCIONES" && sheet.getLastColumn() === 100) {
+    sheet.getRange(1, 101).setValue("seccion1_altura_promedio_msnm");
   }
   return sheet;
 }

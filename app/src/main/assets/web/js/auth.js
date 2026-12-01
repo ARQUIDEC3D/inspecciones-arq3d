@@ -55,12 +55,20 @@ window.AUTH = {
       return { ok: false, error: "SIN_API_URL", mensaje: "No hay URL de Web App (/exec) configurada." };
     }
     // Usar text/plain evita el preflight OPTIONS CORS en Google Apps Script /exec
-    const resp = await fetch(apiUrl, {
-      method: "POST",
-      redirect: "follow",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    });
+    let resp;
+    try {
+      resp = await fetch(apiUrl, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+    } catch (netErr) {
+      throw new Error(
+        "Failed to fetch: El navegador no pudo leer la respuesta de Google Apps Script. " +
+        "Verifique que la URL /exec sea correcta y que el Web App esté implementado como 'Ejecutar como: Yo' y 'Quién tiene acceso: Cualquier persona'."
+      );
+    }
     if (!resp.ok) {
       throw new Error(`HTTP ${resp.status} al conectar con el backend`);
     }

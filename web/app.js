@@ -7,36 +7,74 @@ window.APP = {
   async init() {
     console.log("Inicializando Inspecciones ARQ 3D...");
 
-    // 1. Inicializar Base de Datos IndexedDB
-    if (window.DB) {
-      await window.DB.init();
+    try {
+      // 1. Cargar tema preferido primero para evitar parpadeo visual
+      const tema = localStorage.getItem("arq3d_tema") || "light";
+      document.documentElement.setAttribute("data-theme", tema);
+
+      // 2. Inicializar Base de Datos IndexedDB (con tolerancia a fallos de entorno)
+      if (window.DB) {
+        try {
+          await window.DB.init();
+        } catch (dbErr) {
+          console.warn("Advertencia inicializando IndexedDB:", dbErr);
+        }
+      }
+
+      // 3. Inicializar Catálogos en IndexedDB
+      if (window.CATALOGOS_DEFAULT) {
+        try {
+          await window.CATALOGOS_DEFAULT.initCatalogos();
+        } catch (catErr) {
+          console.warn("Advertencia inicializando catálogos:", catErr);
+        }
+      }
+
+      // 4. Inicializar Autenticación y verificar sesión local vigente
+      if (window.AUTH) {
+        await window.AUTH.init();
+      }
+
+      // 5. Renderizar barra superior según estado de sesión
+      this.renderHeaderYSelectorRol();
+
+      // 6. Guarda de autenticación obligatoria antes de mostrar funcionalidades
+      if (!this.estaAutenticado()) {
+        this.actualizarVisibilidadNavegacion(false);
+        this.renderPantallaLogin();
+        return;
+      }
+
+      // 7. Usuario autenticado: habilitar navegación, motor SYNC y cargar vista principal
+      this.actualizarVisibilidadNavegacion(true);
+      if (window.SYNC) {
+        window.SYNC.init();
+      }
+      await this.cargarDatosDemostracionIniciales().catch(err => console.warn("Demo init:", err));
+      this.navegarA("inicio");
+    } catch (err) {
+      console.error("Error crítico en inicialización:", err);
+      this.actualizarVisibilidadNavegacion(false);
+      this.renderPantallaLogin(err.message || "Error inesperado al inicializar la aplicación.");
     }
+  },
 
-    // 2. Inicializar Catálogos en IndexedDB
-    if (window.CATALOGOS_DEFAULT) {
-      await window.CATALOGOS_DEFAULT.initCatalogos();
+  estaAutenticado() {
+    return !!(window.AUTH && window.AUTH.estaAutenticadoEnNube());
+  },
+
+  actualizarVisibilidadNavegacion(visible) {
+    const bottomNav = document.getElementById("bottom-nav-bar") || document.querySelector(".bottom-nav");
+    if (bottomNav) {
+      bottomNav.style.display = visible ? "flex" : "none";
     }
-
-    // 3. Inicializar Autenticación y verificar sesión
-    if (window.AUTH) {
-      await window.AUTH.init();
+    const desktopNav = document.getElementById("desktop-nav-menu");
+    if (desktopNav) {
+      desktopNav.style.display = visible ? "flex" : "none";
     }
-
-    // 4. Iniciar motor de Sincronización FIFO
-    if (window.SYNC) {
-      window.SYNC.init();
+    if (!visible) {
+      this.actualizarFabCamaraGlobal(false);
     }
-
-    // 5. Precargar datos de muestra iniciales si no hay inspecciones
-    await this.cargarDatosDemostracionIniciales();
-
-    // 6. Cargar tema preferido
-    const tema = localStorage.getItem("arq3d_tema") || "light";
-    document.documentElement.setAttribute("data-theme", tema);
-
-    // 7. Renderizar barra superior y vista inicial
-    this.renderHeaderYSelectorRol();
-    this.navegarA("inicio");
   },
 
   async cargarDatosDemostracionIniciales() {
@@ -239,7 +277,7 @@ window.APP = {
         </a>
 
         <!-- Barra superior optimizada: únicamente Inspecciones y Nueva inspección (+ Nueva) -->
-        <div id="desktop-nav-menu" style="display: flex; gap: 8px; align-items: center;">
+        <div id="desktop-nav-menu" style="display: ${autenticado ? 'flex' : 'none'}; gap: 8px; align-items: center;">
           <button class="btn btn-sm btn-secondary" onclick="window.APP.navegarA('listado')">📋 Inspecciones</button>
           <button class="btn btn-sm btn-primary" onclick="window.APP.iniciarNuevaInspeccion()">➕ Nueva</button>
         </div>
@@ -251,7 +289,135 @@ window.APP = {
     if (!confirm("¿Desea cerrar la sesión en la nube en este dispositivo?")) return;
     window.AUTH?.logout();
     this.renderHeaderYSelectorRol();
-    this.navegarA("inicio");
+    this.actualizarVisibilidadNavegacion(false);
+    this.renderPantallaLogin();
+  },
+
+  renderPantallaLogin(mensajeInicial = "") {
+    const mainEl = document.getElementById("main-content-view");
+    if (!mainEl) return;
+    this.actualizarVisibilidadNavegacion(false);
+    const apiActual = window.CONFIG?.API_URL || "";
+
+    mainEl.innerHTML = `
+      <div style="max-width: 440px; margin: 28px auto; padding: 0 8px;">
+        <div class="card" style="padding: 24px; border-top: 4px solid var(--primary);">
+          <div style="text-align: center; margin-bottom: 18px;">
+            <img src="${window.CONFIG?.LOGO_PRINCIPAL}" alt="Logo Inspecciones ARQ 3D" style="height: 56px; border-radius: 8px; margin-bottom: 8px;" onerror="this.style.display='none';">
+            <h2 style="color: var(--primary); font-size: 1.35rem; font-weight: 700;">🔐 Iniciar Sesión</h2>
+            <p style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 4px;">
+              Autentíquese para acceder al sistema y sincronizar con Google Sheets y Drive.
+            </p>
+          </div>
+
+          ${mensajeInicial ? `
+            <div style="background: rgba(198,40,40,0.08); border-left: 4px solid var(--danger); padding: 10px 12px; border-radius: 6px; font-size: 0.82rem; color: var(--danger); margin-bottom: 14px;">
+              ${mensajeInicial}
+            </div>
+          ` : ''}
+
+          <div class="form-group">
+            <label class="required">Correo Electrónico</label>
+            <input type="email" id="gate-login-correo" class="form-control" autocomplete="username" placeholder="usuario@correo.com">
+          </div>
+          <div class="form-group">
+            <label class="required">Contraseña</label>
+            <input type="password" id="gate-login-clave" class="form-control" autocomplete="current-password" placeholder="Ingrese su contraseña"
+                   onkeydown="if (event.key === 'Enter') window.APP.ejecutarLoginPantalla()">
+          </div>
+
+          <div id="gate-login-status" style="font-size: 0.84rem; margin-bottom: 14px; min-height: 18px;"></div>
+
+          <button type="button" id="btn-gate-login-submit" class="btn btn-primary" style="width: 100%; margin-bottom: 10px;" onclick="window.APP.ejecutarLoginPantalla()">
+            Entrar al Sistema
+          </button>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="window.APP.abrirModalRecuperarClave(document.getElementById('gate-login-correo')?.value || '')">
+              🔑 Olvidé mi clave
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="const box = document.getElementById('gate-server-config'); if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';">
+              ⚙️ Servidor / Diagnóstico
+            </button>
+          </div>
+
+          <div id="gate-server-config" style="display: none; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);">
+            <label style="font-size: 0.8rem; font-weight: 600; display: block; margin-bottom: 4px;">URL Web App Google Apps Script (/exec)</label>
+            <input type="url" id="gate-api-url-input" class="form-control" style="font-size: 0.8rem; margin-bottom: 8px;" value="${apiActual}">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm btn-primary" onclick="window.APP.guardarUrlDesdeLogin()">💾 Guardar URL</button>
+              <button type="button" class="btn btn-sm btn-secondary" onclick="window.APP.probarConexionDesdeLogin()">📡 Probar Conexión</button>
+            </div>
+            <div id="gate-server-status" style="font-size: 0.8rem; margin-top: 8px;"></div>
+          </div>
+        </div>
+      </div>
+    `;
+    setTimeout(() => document.getElementById("gate-login-correo")?.focus(), 80);
+  },
+
+  async ejecutarLoginPantalla() {
+    const correo = document.getElementById("gate-login-correo")?.value || "";
+    const clave = document.getElementById("gate-login-clave")?.value || "";
+    const statusEl = document.getElementById("gate-login-status");
+    const btn = document.getElementById("btn-gate-login-submit");
+
+    if (statusEl) {
+      statusEl.style.color = "var(--text-secondary)";
+      statusEl.textContent = "⏳ Validando credenciales con el servidor...";
+    }
+    if (btn) btn.disabled = true;
+
+    const res = await window.AUTH.login(correo, clave);
+    if (btn) btn.disabled = false;
+
+    if (res && res.ok) {
+      this.renderHeaderYSelectorRol();
+      this.actualizarVisibilidadNavegacion(true);
+      await this.cargarDatosDemostracionIniciales().catch(() => {});
+      if (window.SYNC) {
+        window.SYNC.init();
+        if (navigator.onLine && window.SYNC.procesarCola) {
+          window.SYNC.procesarCola(false);
+        }
+      }
+      this.navegarA("inicio");
+    } else if (statusEl) {
+      statusEl.style.color = "var(--danger)";
+      statusEl.textContent = `⚠️ ${res?.mensaje || "No se pudo iniciar sesión."}`;
+    }
+  },
+
+  guardarUrlDesdeLogin() {
+    const val = document.getElementById("gate-api-url-input")?.value || "";
+    const out = document.getElementById("gate-server-status");
+    if (window.CONFIG?.setApiUrl(val)) {
+      if (out) {
+        out.style.color = "var(--primary)";
+        out.textContent = "✅ URL actualizada correctamente.";
+      }
+    } else if (out) {
+      out.style.color = "var(--danger)";
+      out.textContent = "⚠️ La URL debe comenzar con https://";
+    }
+  },
+
+  async probarConexionDesdeLogin() {
+    const out = document.getElementById("gate-server-status");
+    if (out) {
+      out.style.color = "var(--text-secondary)";
+      out.textContent = "📡 Verificando enlace con Google Apps Script...";
+    }
+    const res = await window.SYNC?.probarConexionBackend();
+    if (out) {
+      if (res && res.ok) {
+        out.style.color = "var(--primary)";
+        out.textContent = `🟢 Conexión exitosa: ${res.mensaje || "Backend operativo"}`;
+      } else {
+        out.style.color = "var(--danger)";
+        out.textContent = `🔴 Error: ${res?.mensaje || "No hubo respuesta del Web App (/exec)."}`;
+      }
+    }
   },
 
   abrirModalLogin() {
@@ -318,8 +484,8 @@ window.APP = {
     }
   },
 
-  async abrirModalRecuperarClave() {
-    const correoPrevio = document.getElementById("login-correo-input")?.value || "";
+  async abrirModalRecuperarClave(correoOpcional = "") {
+    const correoPrevio = correoOpcional || document.getElementById("login-correo-input")?.value || document.getElementById("gate-login-correo")?.value || "";
     const correo = prompt("Ingrese el correo registrado para enviar una clave temporal:", correoPrevio);
     if (!correo) return;
     const res = await window.AUTH.recuperarClave(correo);
@@ -327,6 +493,10 @@ window.APP = {
   },
 
   iniciarNuevaInspeccion() {
+    if (!this.estaAutenticado()) {
+      this.renderPantallaLogin("Debe iniciar sesión antes de crear o editar inspecciones.");
+      return;
+    }
     localStorage.removeItem("arq3d_borrador_formulario");
     if (window.CAMARA) {
       window.CAMARA.limpiarFotos();
@@ -379,9 +549,17 @@ window.APP = {
   },
 
   navegarA(pantalla) {
+    if (!this.estaAutenticado()) {
+      this.renderHeaderYSelectorRol();
+      this.renderPantallaLogin("Inicie sesión para acceder a los módulos de Inspecciones ARQ 3D.");
+      return;
+    }
+
     this.pantallaActual = pantalla;
     const mainEl = document.getElementById("main-content-view");
     if (!mainEl) return;
+
+    this.actualizarVisibilidadNavegacion(true);
 
     // Actualizar botones de navegación inferior activa
     document.querySelectorAll(".bottom-nav button").forEach(btn => {
