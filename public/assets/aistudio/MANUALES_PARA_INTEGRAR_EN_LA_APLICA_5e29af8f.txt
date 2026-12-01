@@ -1,0 +1,1266 @@
+MANUALES PARA INTEGRAR EN LA APLICASION O NE LA PAJINA WEB EN EL APARATDO CONFIGURASION 
+
+📖 MANUAL DEL TÉCNICO DE CAMPO — INSPECCIONES ARQ 3D
+Guía rápida, dinámica y sin complicaciones para usar la aplicación en campo
+Inspecciones ARQ 3D – Desarrollado por Ernesto Daniel Rosa Cobo
+(Diseñado para la gestión/atención de procesos del INTI)
+
+🎯 ¿Qué es esta aplicación y para qué sirve?
+Inspecciones ARQ 3D es tu herramienta de trabajo en campo. Sirve para:
+
+✅ Registrar la Ficha de Caracterización del Sujeto Inspeccionado (SPAP) completa.
+
+✅ Trazar el mapa del predio con sus lotes (sin necesidad de internet).
+
+✅ Tomar fotos con sello de fecha, hora y coordenadas (para que quede constancia real de lo que viste).
+
+✅ Guardar todo automáticamente aunque el teléfono se apague.
+
+✅ Sincronizar con la nube cuando recuperes señal.
+
+✅ Generar el CSV de coordenadas que se carga después en ATANCHA.
+
+💡 Importante: todo lo que hagas en campo se guarda solo. No necesitas internet para trabajar. La nube se actualiza cuando tengas señal.
+
+🚦 Antes de salir a campo (checklist rápido)
+Antes de ir al predio, asegúrate de tener:
+
+✅	Verificación
+☐	Conexión a internet para abrir la app la primera vez y descargar los mapas del estado.
+☐	Batería cargada al 100 % (o llevar power bank).
+☐	GPS activado en el teléfono.
+☐	Mapas offline descargados del estado donde vas a trabajar (ver Paso 3).
+☐	Catálogos actualizados (la app avisa si hay nuevos).
+☐	PIN de acceso memorizado o anotado.
+🔐 PASO 1 — Primer ingreso a la aplicación
+1.1. Abrir la app
+Busca el ícono Inspecciones ARQ 3D en tu teléfono.
+
+Se abre la pantalla de login con el logo y el fondo institucional.
+
+1.2. Iniciar sesión
+Ingresa tu correo y contraseña (los que registraste o te entregó el administrador).
+
+Toca "Iniciar sesión".
+
+⚠️ La primera vez necesitas internet. La app descargará los catálogos y datos de tu usuario.
+
+1.3. Configurar tu PIN de acceso rápido
+La app te pedirá que crees un PIN de 4 dígitos.
+
+Este PIN será tu acceso rápido en campo (sin necesidad de escribir correo y contraseña cada vez).
+
+Confírmalo escribiéndolo dos veces.
+
+✅ Listo. A partir de ahora, cuando abras la app verás la pantalla del PIN.
+
+🔒 Seguridad: si fallas el PIN 5 veces, se bloqueará por 30 segundos. Si fallas 15 veces, tendrás que volver a iniciar sesión con tu contraseña.
+
+🗺️ PASO 2 — Descargar los mapas offline (antes de salir a campo)
+⚠️ Esto es OBLIGATORIO si vas a trabajar en zonas sin señal.
+
+2.1. Abrir la descarga
+En la pantalla principal, toca el ícono ⏳ Pendientes (barra inferior) o 👤 Perfil.
+
+Busca la opción "Descargar mapas offline".
+
+2.2. Elegir el estado
+Selecciona el estado de Venezuela donde vas a trabajar.
+
+Verás el tamaño estimado de la descarga (ej. 250 MB) y el espacio libre de tu teléfono.
+
+2.3. Iniciar la descarga
+Toca "Descargar".
+
+La app muestra una barra de progreso con las teselas descargadas.
+
+No cierres la app durante la descarga (puede tardar 5–15 minutos según tu conexión).
+
+Al terminar: "Mapa de <Estado> descargado correctamente. Ya puede usarse sin conexión."
+
+💡 Consejo: descarga el mapa del estado antes de salir de la oficina o de la ciudad, donde tengas buena señal. En el campo ya no dependerás de internet para ver el mapa.
+
+📝 PASO 3 — Crear una nueva inspección
+3.1. Iniciar la ficha
+En la pantalla de inicio, toca el botón grande "➕ Nueva inspección" (o el ícono 📝 en la barra inferior).
+
+3.2. Entender la pantalla
+La ficha tiene 9 secciones que debes llenar en orden:
+
+#	Sección	Qué registra
+1	👤 Datos personales del solicitante	Nombre, cédula, dirección, estado, municipio, parroquia, etc.
+2	📍 Linderos del predio	Referencias de los cuatro lados del predio
+3	🤝 Comercialización y organización social	Organización social, tenencia, fortalezas
+4	🏗️ Infraestructura, servicios y equipos	Viviendas, galpones, riegos, maquinaria
+5	🌄 Condiciones físicas del predio	Relieve, pendiente, agua, vegetación, suelo
+6	🌱 Producción agrícola y animal	Rubros vegetales y animales con cantidades
+7	💭 Sueños del productor	Visión a futuro y cuadro de superficie
+8	🗺️ Mapa / Coordenadas del predio	Trazar polígonos de los lotes
+9	📝 Observaciones	Problemáticas o aclaraciones libres
+💡 La barra superior te muestra el % de avance y una ✅ cuando una sección está completa.
+
+✍️ PASO 4 — Llenar los datos del productor (Sección 1)
+4.1. Campos importantes
+Naturaleza: NATURAL, JURÍDICA o RED.
+
+Tipo de sujeto: AGRICULTOR, CAMPESINO, CONUQUERO, etc.
+
+Nombre y apellidos / Razón social.
+
+Cédula / RIF (con formato venezolano).
+
+Teléfonos (formato +58 4XX-XXXXXXX).
+
+Correo del productor (si tiene).
+
+Dirección de habitación.
+
+Estado → Municipio → Parroquia (se van filtrando automáticamente).
+
+Sector (texto libre).
+
+Tiempo de ocupación (años + meses) — obligatorio.
+
+4.2. Regla especial: la superficie del predio
+El campo "Superficie total del predio (ha)" se llena automáticamente cuando traces el mapa (Paso 6).
+
+No lo escribas a mano salvo casos extremos (falla de GPS, etc.). El botón "Editar manualmente (respaldo)" existe pero debes usarlo solo si es estrictamente necesario.
+
+🏗️ PASO 5 — Llenar infraestructura, producción y demás secciones
+5.1. Secciones con botón "+"
+En las secciones 4, 5 y 6 encontrarás botones "+ Agregar otro". Cada vez que toques el botón, se abre un bloque nuevo con los campos correspondientes.
+
+Ejemplo práctico (Infraestructuras):
+
+Toca "+ Agregar infraestructura".
+
+Elige el tipo (Vivienda, Galpón, Corral, etc.).
+
+Llena: Materiales, Condición, Servicios, Cantidad existente, Cantidad deseada, Área (m²), Propósito.
+
+Si hay más infraestructuras, toca "+ Agregar otro" y repite.
+
+Si te equivocas, toca el ícono 🗑️ para eliminar ese bloque.
+
+5.2. Sección 5 — Ojo con estos campos
+Relieve, Pendiente, Clase de suelo y Vegetación admiten varias opciones simultáneas (marca todas las que apliquen).
+
+Ejemplo: un predio grande puede tener plano al norte y montañoso al sur. Marca las dos.
+
+En Clase de suelo, si marcas varias, puedes indicar el área de cada una (opcional).
+
+5.3. Sección 6 — Rubros y animales
+Rubros vegetales: empieza a escribir y el sistema te sugiere coincidencias del catálogo. Si el rubro no existe, escríbelo libremente (se guardará como "rubro nuevo").
+
+Producción animal: elige la categoría (Bovinos, Porcinos, etc.) y luego elige el propósito (Leche, Carne, Cría, etc.). El propósito es obligatorio.
+
+Puedes agregar tantos rubros y animales como necesites con "+ Agregar otro".
+
+5.4. Sección 7 — Cuadro de superficie
+El sistema calcula automáticamente las hectáreas con producción (a partir de tus rubros).
+
+Solo debes llenar el campo "No aprovechable" (puedes escribirlo en ha o en %; el sistema convierte automáticamente).
+
+⚠️ Ojo: si la suma total supera el 100 %, la app bloquea el avance y muestra una alerta roja. Revisa los valores.
+
+Si aún no has trazado el mapa (Paso 6), te pedirá ir al mapa primero.
+
+🗺️ PASO 6 — Trazar el mapa del predio (LA PARTE MÁS IMPORTANTE)
+6.1. Abrir el mapa
+Ve a la Sección 8 del formulario.
+
+Toca el botón grande "Abrir mapa y trazar polígonos".
+
+La app cambia a pantalla completa con el mapa satelital.
+
+6.2. Entender la pantalla del mapa
+Arriba: botón "← Volver" + título "Mapa del predio" + menú "⋯".
+
+Pie fijo (siempre visible):
+
+Total del predio: X.XXXX ha.
+
+Lote en edición: Z.ZZZZ ha.
+
+Coordenadas UTM en vivo: E 123456 / N 1234567.
+
+Zona UTM: 19N.
+
+Esquina superior izquierda: badge 🟢 En línea / 🟡 Offline — mapa parcial / 🔴 Offline — sin teselas.
+
+6.3. Trazar el primer lote — MODO MANUAL
+Toca "✏️ Modo manual".
+
+Acerca el mapa al predio con los dedos (zoom).
+
+Toca la imagen en cada esquina o vértice del lote.
+
+Cada toque coloca un punto numerado (1, 2, 3…).
+
+Cuando termines de marcar las esquinas, toca "✅ Cerrar polígono".
+
+La app te mostrará el área calculada en m² y ha.
+
+⚠️ Mínimo 4 vértices. Si intentas cerrar con menos, la app te avisa.
+
+6.4. Trazar el primer lote — MODO GPS (caminando)
+Toca "📡 Iniciar seguimiento GPS".
+
+Camina por el perímetro del lote.
+
+La app va capturando puntos automáticamente cada 5 metros.
+
+Si te detienes, toca "⏸️ Pausar seguimiento". Para continuar, "▶️ Reanudar".
+
+Al terminar el perímetro, toca "✅ Finalizar y cerrar polígono".
+
+💡 Consejo: el modo GPS es ideal para lotes grandes o de forma irregular. El modo manual es mejor para lotes pequeños o con esquinas muy claras.
+
+6.5. ¿Más de un lote en el mismo predio?
+Al cerrar un polígono, la app pregunta:
+"¿Desea marcar otro lote dentro de este mismo predio?"
+
+Si respondes "➕ Sí", se guarda como "Lote 1" y empiezas a trazar el "Lote 2".
+
+Si respondes "✅ No", se guarda el último y vuelves al formulario.
+
+No hay límite de lotes. Puedes marcar todos los que necesites.
+
+6.6. Editar un lote que ya trazaste
+Desde el menú "📋 Lotes del predio", toca "✏️ Editar polígono" en el lote que quieras corregir.
+
+Arrastra un vértice para moverlo.
+
+Toca un segmento entre dos vértices para agregar uno nuevo.
+
+Doble toque sobre un vértice para eliminarlo o moverlo manualmente con coordenadas exactas.
+
+Al terminar, toca "✅ Guardar cambios".
+
+📸 PASO 7 — Tomar fotos con sello de ubicación
+7.1. Tomar la foto
+En el mapa (o en el formulario), toca "📸 Tomar foto".
+
+Importante: asegúrate de tener un lote activo o seleccionado (la foto se asocia al lote).
+
+Se abre la cámara del teléfono.
+
+Enfoca lo que quieras registrar y captura.
+
+La app comprime automáticamente la foto y le incrusta un sello con:
+
+Nombre del sistema.
+
+Fecha y hora exactas.
+
+Coordenadas UTM del punto.
+
+Nombre del lote.
+
+ID corto de la inspección.
+
+7.2. Ver y gestionar fotos
+En el menú "📋 Lotes del predio", toca "📸 Ver fotos" en cualquier lote.
+
+Verás las miniaturas con el sello.
+
+Toca una miniatura para verla en grande.
+
+Puedes eliminar o reemplazar una foto desde ahí.
+
+7.3. Límite de fotos
+Máximo 20 fotos por inspección.
+
+Si llegas al límite, el botón se desactiva. Elimina alguna foto para agregar otra.
+
+📄 PASO 8 — Generar el CSV de coordenadas para ATANCHA
+8.1. Generar el CSV
+Una vez terminado el trazado de todos los lotes, abre el menú "⋯" en el mapa.
+
+Toca "📄 Generar CSV de coordenadas".
+
+La app valida que haya al menos un lote con 4 vértices y que el nombre y cédula del fichado estén llenos.
+
+Se descarga el archivo <NOMBRE_Y_CEDULA>.csv (ej. JUAN_PEREZ_V-12345678.csv).
+
+8.2. ¿Dónde queda el archivo?
+En Android: carpeta Descargas.
+
+En iOS: se abre el menú de compartir → guárdalo en Archivos.
+
+Llévalo a la oficina en el teléfono o pásalo a un pendrive/PC.
+
+⚠️ El CSV NO se sube a la nube. Se queda en tu dispositivo para que lo lleves a la oficina y se cargue manualmente en ATANCHA. El contenido completo también queda respaldado en la hoja de cálculo central, en caso de que pierdas el archivo.
+
+8.3. ¿Cómo es el CSV?
+Formato exacto que exige ATANCHA:
+
+text
+LOTE    PUNTO   ESTE    NORTE
+1       1       697185  1090090
+1       2       697193  1090077
+...
+1       0       697185  1090090
+No edites el archivo a mano. Cárgalo tal cual en ATANCHA.
+
+💾 PASO 9 — Guardar la inspección
+9.1. Guardado automático
+No necesitas pulsar "Guardar" cada rato. La app guarda todo cada 5 segundos mientras llenas el formulario.
+
+Si el teléfono se apaga de repente, al volver a abrir la app te pregunta:
+"Se encontró una inspección sin terminar. ¿Desea continuar donde la dejó?"
+→ Toca "Continuar".
+
+9.2. Terminar la inspección
+Cuando termines las 9 secciones, toca el botón "✅ Guardar inspección" al final.
+
+La app te muestra un resumen para revisar antes de confirmar.
+
+Confirma y la inspección se guarda en tu teléfono.
+
+9.3. Estado de la inspección
+En la pantalla de inicio verás tus inspecciones con un badge:
+
+Badge	Significado
+🟡	Guardada localmente (esperando sincronizar)
+🔵	Sincronizando
+🟢	Sincronizada con la nube
+🔴	Error al sincronizar (revisar Pendientes)
+🔄 PASO 10 — Sincronizar con la nube
+10.1. Sincronización automática
+Cuando recuperes señal (WiFi o datos), la app sincroniza automáticamente en segundo plano.
+
+Verás un toast discreto: "Sincronización completada: X inspecciones, Y fotos."
+
+10.2. Sincronización manual (si algo no se sube)
+Toca el ícono ⏳ Pendientes en la barra inferior.
+
+Verás la lista de todo lo que está esperando subir.
+
+Toca "🔄 Sincronizar ahora" para forzar el envío.
+
+Si algún ítem falló, verás un botón "Reintentar" en cada uno.
+
+10.3. ¿Qué pasa si no hay señal?
+Los datos quedan guardados en tu teléfono, en la cola de sincronización.
+
+No pierdes nada. Cuando vuelvas a tener señal, se suben automáticamente.
+
+Los datos se suben en el orden exacto en que se conectan (no importa si otros técnicos se conectaron antes o después).
+
+🆘 PROBLEMAS FRECUENTES Y CÓMO RESOLVERLOS
+❌ "No puedo abrir la app sin internet"
+Solo la primera vez necesitas internet. Después, funciona 100 % offline.
+
+Si es tu primer ingreso, conéctate a WiFi aunque sea unos minutos.
+
+❌ "El mapa se ve gris / no carga las imágenes satelitales"
+No descargaste los mapas offline del estado. Hazlo desde Pendientes → Descargar mapas offline.
+
+O estás fuera del estado que descargaste. Descarga el que necesitas.
+
+❌ "El GPS no engancha señal"
+Verifica que el GPS del teléfono esté activado.
+
+Sal al aire libre (el GPS no funciona bien bajo techo o en zonas muy boscosas).
+
+Espera 1–2 minutos a que el teléfono se ubique.
+
+Si persiste, usa el modo manual para trazar el polígono tocando la pantalla.
+
+❌ "Olvidé mi PIN"
+En la pantalla del PIN, toca "Olvidé mi PIN".
+
+Se te pedirá la contraseña completa. Ingrésala y podrás configurar un PIN nuevo.
+
+Si tampoco recuerdas la contraseña, usa "Olvidé mi contraseña" en el login → recibirás un correo con tu clave.
+
+❌ "Se me apagó el teléfono mientras llenaba la ficha"
+Vuelve a abrir la app.
+
+Toca "Continuar" en el mensaje que te ofrecerá recuperar la inspección.
+
+No pierdes nada. Todo está guardado en el teléfono.
+
+❌ "Un rubro o animal no aparece en la lista"
+Escríbelo manualmente. La app permite agregar elementos nuevos con autocompletado parcial.
+
+Se guardará como "rubro libre" y quedará registrado igual.
+
+❌ "La suma de superficies pasa del 100 %"
+La app bloquea el avance.
+
+Revisa el cuadro de superficie de la Sección 7.
+
+Ajusta el área de los rubros o del "No aprovechable" hasta que la suma sea ≤ 100 %.
+
+❌ "El CSV no se descargó"
+Verifica que haya al menos un lote trazado con ≥4 vértices.
+
+Verifica que el nombre y la cédula del productor estén llenos (son obligatorios para nombrar el archivo).
+
+Si el problema continúa, cierra sesión y vuelve a entrar; reintenta la descarga.
+
+❌ "La sincronización falla y no sube nada"
+Verifica tu conexión a internet.
+
+En Pendientes, revisa el mensaje de error.
+
+Toca "Reintentar".
+
+Si sigue fallando, espera unos minutos (Google puede estar lento) o cambia de red (WiFi ↔ datos móviles).
+
+⚡ CONSEJOS RÁPIDOS PARA EL CAMPO
+💡	Consejo
+🔋	Carga el teléfono al 100 % antes de salir. El GPS consume mucha batería. Lleva power bank si la jornada es larga.
+🗺️	Descarga los mapas offline la noche anterior o en la oficina con WiFi. No lo dejes para el último momento.
+📸	Toma las fotos con buena luz. La app comprime y agrega el sello, pero necesita cierta luz para que se vea claro.
+📍	Traza el mapa caminando el perímetro si el lote es grande. Es más preciso que tocar a ojo.
+🧾	Lleva el CSV descargado al llegar a la oficina. No lo dejes solo en el teléfono (haz copia al PC o al pendrive).
+📶	Sincroniza cuando llegues a la oficina con WiFi. No esperes a estar en la ciudad para hacerlo.
+📝	Usa la Sección 9 (Observaciones) para dejar constancia de cualquier detalle raro, problema o situación irregular que no tenga campo propio.
+🔒	Nunca compartas tu PIN ni tu contraseña. Cada técnico es responsable de su cuenta.
+📞 SOPORTE Y CONTACTO
+Si algo no funciona o tienes dudas:
+
+Correo de soporte: intiinspecciones@gmail.com
+
+Consulta con tu supervisor antes de forzar acciones delicadas (eliminar inspecciones, editar fichas ajenas, etc.).
+
+🏁 RESUMEN EN 10 PASOS (para tener siempre presente)
+🔐 Inicia sesión (correo + contraseña) y configura tu PIN.
+
+🗺️ Descarga los mapas offline del estado donde vas a trabajar.
+
+➕ Crea una nueva inspección.
+
+✍️ Llena las secciones 1 a 7 con calma, usando los botones "+" cuando aplique.
+
+🗺️ Traza el mapa en la Sección 8 (manual o GPS), con todos los lotes necesarios.
+
+📸 Toma fotos asociadas a cada lote.
+
+📄 Genera y descarga el CSV de coordenadas.
+
+📝 Revisa y guarda la inspección completa.
+
+🔄 Sincroniza cuando recuperes señal.
+
+🧾 Lleva el CSV a la oficina para cargarlo en ATANCHA.
+
+✨ RECUERDA
+La app guarda sola. No temas apagar el teléfono o perder señal.
+
+Todo funciona offline. Solo la primera vez necesitas internet.
+
+Tú eres la fuente de verdad en campo. Lo que registres aquí es lo que verá la institución.
+
+Cualquier duda, consulta a tu supervisor antes de forzar una acción que no entiendas.
+
+Inspecciones ARQ 3D – Desarrollado por Ernesto Daniel Rosa Cobo
+(Diseñado para la gestión/atención de procesos del INTI)
+
+Versión del manual: 1.0.0 — Fecha: 10/11/2026
+
+¿Necesitas que te prepare también el manual del usuario institucional (panel web) o el manual de instalación/despliegue para el administrador?
+
+AOARA GENERA EL MAUAL DE INTITUSIONAL PARA LA PAJINA WEB
+The user wants the institutional manual for the web panel. Let me create a comprehensive, dynamic manual following the same style as the field technician manual but focused on the web panel (institutional users, clave maestra).
+
+📖 MANUAL DEL USUARIO INSTITUCIONAL — INSPECCIONES ARQ 3D
+Guía rápida para el uso del Panel Web Institucional
+Inspecciones ARQ 3D – Desarrollado por Ernesto Daniel Rosa Cobo
+(Diseñado para la gestión/atención de procesos del INTI)
+
+🎯 ¿Qué es el Panel Web y quién lo usa?
+El Panel Web Institucional es la herramienta de escritorio (o tablet) desde donde la institución:
+
+📥 Recibe las inspecciones que los técnicos envían desde campo.
+
+📝 Transcribe fichas cuando el productor acuda presencialmente.
+
+🔍 Busca sujetos por cédula y estado.
+
+🗺️ Consulta el mapa general con todos los polígonos registrados.
+
+🖨️ Imprime la ficha de caracterización en formato documento limpio.
+
+📄 Descarga el CSV de coordenadas para cargarlo en ATANCHA.
+
+✅ Marca manualmente cuándo una inspección fue cargada a ATANCHA (con fecha y usuario).
+
+👥 Gestiona usuarios (solo Clave Maestra).
+
+🔴 Consulta correcciones no oficiales que haya generado la Clave Maestra.
+
+⚠️ Importante: el Panel Web requiere conexión a internet permanente. No funciona offline como la app móvil.
+
+👥 Roles en el Panel Web
+Rol	Puede hacer
+Técnico	Ver sus propias inspecciones + las de sus estados autorizados; crear nuevas; descargar CSV; buscar por cédula dentro de sus estados. No puede editar las ajenas.
+Institucional	Ver todas las inspecciones del país; imprimir; descargar CSV; marcar ATANCHA; crear nuevas (transcripción); buscar por cédula en cualquier estado. No puede editar las ajenas.
+Clave Maestra	Todo lo anterior + gestionar usuarios, editar cualquier inspección (con marca de "corrección no oficial"), autorizar estados a técnicos, ver el mapa general completo.
+🚦 Antes de empezar (checklist rápido)
+✅	Verificación
+☐	Tener conexión a internet estable.
+☐	Navegador actualizado (Chrome, Edge o Firefox recomendados).
+☐	Credenciales de acceso (correo institucional + contraseña).
+☐	Tu rol asignado (tecnico / institucional / clave_maestra).
+☐	Si vas a imprimir fichas: impresora configurada o guardar como PDF activado.
+🔐 PASO 1 — Iniciar sesión en el Panel Web
+1.1. Abrir el Panel Web
+Abre tu navegador y entra a la URL del panel (te la entrega el administrador del sistema).
+
+Se abre la pantalla de login con:
+
+Fondo institucional.
+
+Logo de Inspecciones ARQ 3D centrado.
+
+Título: "Inspecciones ARQ 3D — Panel institucional".
+
+1.2. Ingresar credenciales
+Escribe tu correo institucional.
+
+Escribe tu contraseña (puedes tocar el 👁️ para verla).
+
+Si quieres que la sesión dure 7 días sin pedirte contraseña otra vez, marca "Recordar sesión".
+
+Toca "Iniciar sesión".
+
+1.3. ¿Olvidaste tu contraseña?
+Toca el enlace "Olvidé mi contraseña" debajo del formulario.
+
+Escribe tu correo registrado.
+
+Toca "Enviar".
+
+Recibirás un correo con asunto "Clave de acceso — Inspecciones ARQ 3D" con tu contraseña.
+(Revisa también la carpeta de Spam o Correo no deseado).
+
+🔒 Seguridad: por motivos de privacidad, el sistema no revela si un correo está registrado o no. Siempre verás el mismo mensaje genérico.
+
+🏠 PASO 2 — Conocer la pantalla de inicio (Dashboard)
+Al iniciar sesión entrarás al Dashboard (Inicio). Aquí verás:
+
+2.1. Tarjetas de resumen
+Total de inspecciones en el sistema (según tu rol).
+
+Inspecciones del mes en curso.
+
+Pendientes de ATANCHA (inspecciones que aún no se han cargado manualmente a ATANCHA).
+
+CSV descargados (cuántas inspecciones ya tienen el CSV exportado).
+
+Correcciones no oficiales (visible solo para institucional y clave maestra).
+
+Usuarios activos (solo clave maestra).
+
+2.2. Botones de acción rápida
+➕ Nueva inspección.
+
+📋 Ver todas las inspecciones.
+
+🗺️ Abrir mapa general.
+
+📦 Descarga masiva de CSV (ZIP con varios archivos).
+
+2.3. Gráficos
+Inspecciones por estado.
+
+Inspecciones por mes (últimos 12 meses).
+
+Distribución por tipo de sujeto productivo.
+
+2.4. Actividad reciente
+Tabla con las últimas 10 inspecciones modificadas o sincronizadas.
+
+Toca una fila para abrir la ficha completa en modo lectura.
+
+📋 PASO 3 — Revisar el listado de inspecciones
+3.1. Abrir el listado
+En el menú lateral izquierdo, toca 📋 Inspecciones.
+
+3.2. Entender la tabla
+Cada fila muestra:
+
+Columna	Qué indica
+ID	Identificador único corto.
+Fecha inspección	Fecha y hora real en que se hizo la inspección en campo.
+Nombre del fichado	Nombre del productor o razón social.
+Cédula / RIF	Documento del sujeto.
+Estado	Estado de Venezuela del sujeto.
+Municipio	Municipio del sujeto.
+Tipo de sujeto	Agricultor, campesino, etc.
+Técnico	Correo del técnico que hizo la inspección.
+Estado sync	🟢 Sincronizada / 🔴 Error.
+Estado ATANCHA	🟢 Cargada (con fecha) / 🟡 Pendiente.
+CSV	🟢 Descargado (con fecha) / 🟡 No descargado.
+Corrección	Badge rojo si existe una corrección no oficial.
+Acciones	Botones de acción por fila.
+3.3. Filtrar y buscar
+En la barra superior del listado tienes:
+
+Buscador de texto libre: busca por nombre, cédula, ID del predio.
+
+Filtro por Estado.
+
+Filtro por Municipio (dependiente del Estado).
+
+Filtro por Tipo de sujeto.
+
+Filtro por rango de fechas (desde / hasta).
+
+Filtro por técnico (solo clave maestra).
+
+Filtro por estado ATANCHA: Todos / Pendientes / Cargadas.
+
+Filtro por estado CSV: Todos / Descargados / No descargados.
+
+Filtro por corrección: Todos / Solo vigentes / Solo correcciones / Solo no oficiales.
+
+Botón "Limpiar filtros".
+
+3.4. Ordenar la tabla
+Toca cualquier encabezado de columna para ordenar ascendente o descendente.
+
+El encabezado activo muestra una flecha ↑ o ↓.
+
+3.5. Paginar
+Al pie del listado puedes elegir 25, 50 o 100 filas por página.
+
+Usa las flechas ← / → para moverte entre páginas.
+
+3.6. Exportar el listado (opcional)
+Botón 📤 Exportar listado a CSV.
+
+Descarga un archivo listado_inspecciones_YYYY-MM-DD_HHMMSS.csv con las filas filtradas.
+
+No afecta el estado de las inspecciones en el sistema (solo es una copia).
+
+🔍 PASO 4 — Buscar un sujeto por cédula
+4.1. Abrir el buscador
+En la barra superior del listado, toca 🔍 Buscar por cédula.
+
+4.2. Configurar la búsqueda
+Selector de estado:
+
+Técnico: "Todos mis estados" o un estado específico.
+
+Institucional / Clave Maestra: "Todos los estados" o uno específico.
+
+Campo de cédula: escribe la cédula completa o parcial (ej. 123456 encontrará V-12345678).
+
+Toca "Buscar".
+
+4.3. Ver resultados
+Los resultados muestran:
+
+Nombre del fichado.
+
+Cédula.
+
+Estado / Municipio / Parroquia.
+
+Fecha de la inspección.
+
+Técnico que la hizo.
+
+Botón "Ver ficha".
+
+Botón "Ver en mapa".
+
+🔒 Si el técnico NO es el creador de la inspección, verá un badge gris "Solo lectura" y no podrá editarla. Esto es normal: cada técnico solo edita lo suyo.
+
+👁️ PASO 5 — Ver la ficha de una inspección
+5.1. Abrir la ficha
+Desde el listado, toca el botón 👁️ Ver ficha en la fila correspondiente. O desde el mapa general (ver Paso 7).
+
+5.2. Qué ves
+La ficha se presenta como un documento limpio (sin menús, sin desplegables), organizada en secciones:
+
+Encabezado:
+
+text
+FICHA DE CARACTERIZACIÓN
+DEL SUJETO INSPECCIONADO
+(NOMBRE Y CÉDULA DEL FICHADO)
+Sistema Inspecciones ARQ 3D
+Secciones 1 a 9 del formulario, convertidas en tablas legibles.
+
+Mapa estático con los polígonos de cada lote + coordenadas UTM del centroide.
+
+Pie del documento:
+
+text
+Ficha generada por Inspecciones ARQ 3D — Para el Instituto Nacional de Tierras
+Inspecciones ARQ 3D– Desarrollado por Ernesto Daniel Rosa Cobo (Diseñado para la gestión/atención de procesos del INTI)
+Inspección realizada por: <nombre> (<correo>)
+Fecha de inspección: dd/mm/aaaa HH:MM:SS
+ID de inspección: <id>
+
+Firma del productor: ___________________________
+Firma del técnico: ___________________________
+5.3. Botones de acción del visor
+En la esquina superior derecha del visor:
+
+Botón	Acción
+🖨️ Imprimir	Abre el diálogo de impresión.
+📄 Descargar PDF	Genera el PDF (o abre "Guardar como PDF").
+📤 Descargar CSV	Descarga el CSV de coordenadas para ATANCHA.
+✅ Marcar ATANCHA	Marca la inspección como cargada (solo institucional y clave maestra).
+✏️ Editar	Solo visible si eres el creador o clave maestra.
+🗺️ Ver en mapa	Abre el mapa general con foco en este predio.
+← Volver	Regresa al listado.
+5.4. Si la inspección tiene correcciones no oficiales
+Verás un banner rojo en la parte superior:
+
+⚠️ "Esta inspección tiene N corrección(es) no oficial(es). La versión vigente es la original."
+
+Botón 🔴 Ver correcciones no oficiales → abre un modal con todas las correcciones (fecha, editor, motivo).
+
+Al abrir una corrección, verás el documento con marca de agua "CORRECCIÓN NO OFICIAL".
+
+🖨️ PASO 6 — Imprimir la ficha (ahorro de papel)
+6.1. Imprimir desde el visor
+Toca el botón 🖨️ Imprimir.
+
+Se abre el diálogo de impresión del navegador.
+
+Elige la impresora (o "Guardar como PDF").
+
+Revisa la vista previa: verás que el formato está optimizado para ahorro de papel (márgenes ajustados, fuente 10–11 pt, sin colores de fondo).
+
+6.2. Consejos para imprimir bien
+Imprime en blanco y negro para ahorrar tinta (los documentos están diseñados para verse bien así).
+
+Doble cara si tu impresora lo permite (ahorra el 50 % de papel).
+
+Firma a mano el espacio reservado al productor y al técnico después de imprimir.
+
+Si vas a guardar como PDF, ponle un nombre claro: Ficha_<NOMBRE>_<CEDULA>_<AAAA-MM-DD>.pdf.
+
+6.3. Si el documento se corta mal
+En el diálogo de impresión, activa "Ajustar al ancho de página".
+
+Desactiva "Encabezados y pies de página" del navegador (el documento ya incluye su propio encabezado y pie).
+
+Desactiva "Gráficos de fondo" si quieres ahorrar aún más tinta.
+
+🗺️ PASO 7 — Usar el mapa general
+7.1. Abrir el mapa general
+En el menú lateral, toca 🗺️ Mapa general.
+
+Se abre el mapa de Venezuela con los polígonos que tu rol permite ver.
+
+7.2. Qué ves según tu rol
+Rol	Polígonos visibles
+Técnico	Solo los de los estados donde haya creado inspecciones + estados autorizados.
+Institucional	Todos los polígonos del país (solo lectura).
+Clave Maestra	Todos los polígonos, con opción de "Ver todas" para cargar todos los registros.
+7.3. Toggle "Ver todas" (solo clave maestra)
+Por defecto está apagado para evitar cargar miles de polígonos.
+
+Si lo activas, aparecerá una advertencia. Confirma y se cargarán todos los polígonos de la institución.
+
+Usa esta opción con moderación (puede tardar en cargar).
+
+7.4. Hacer clic en un polígono
+Al tocar un polígono, se abre un popup flotante con:
+
+Nombre del fichado.
+
+Cédula / RIF.
+
+Estado / Municipio / Parroquia.
+
+Teléfono.
+
+Correo.
+
+Naturaleza (NATURAL / JURÍDICA / RED).
+
+Tipo de documento jurídico (si aplica).
+
+Fecha de la inspección.
+
+Técnico creador.
+
+Área del predio (ha).
+
+Con dos botones:
+
+📋 Ver ficha técnica → abre el visor completo.
+
+✖️ Cerrar → cierra el popup.
+
+7.5. Filtrar en el mapa
+En el panel lateral de filtros:
+
+Por Estado.
+
+Por Municipio (dependiente).
+
+Por rango de fechas.
+
+Por técnico (solo clave maestra).
+
+Por estado de sincronización (sincronizada / error).
+
+Por estado ATANCHA (SI / NO).
+
+Botón "Limpiar filtros".
+
+Botón "Centrar en Venezuela".
+
+7.6. Cambiar el tipo de mapa
+Satélite (por defecto).
+
+Calles.
+
+Híbrido (satélite + etiquetas).
+
+7.7. Rendimiento con muchos polígonos
+Si hay miles de polígonos, el mapa los agrupa en clústeres (círculos con un número dentro).
+
+Toca un clúster para hacer zoom automático y ver los polígonos individuales.
+
+Si tienes muchos, usa los filtros para reducir la vista.
+
+➕ PASO 8 — Crear una nueva inspección (transcripción presencial)
+Este módulo sirve cuando el productor acude personalmente a la oficina o cuando no se usó la app móvil en campo.
+
+8.1. Iniciar la transcripción
+En el menú lateral, toca ➕ Nueva inspección.
+
+Se abre el mismo formulario SPAP que usa la app móvil, pero adaptado para escritorio.
+
+8.2. Diferencias respecto a la app móvil
+Sin GPS: el trazado del mapa es solo manual con el mouse.
+
+Sin cámara: puedes subir fotos desde archivo (con compresión automática y sello que dice "Foto cargada desde oficina").
+
+Sin PIN: ya estás autenticado.
+
+Guardado en la nube: al finalizar, la inspección se envía directamente al backend.
+
+8.3. Cargar coordenadas manualmente
+Si el técnico trajo las coordenadas anotadas en papel, puedes cargarlas en el mapa de dos formas:
+
+Opción A — Vértice por vértice:
+
+En el mapa (Sección 8), toca ➕ Agregar vértice manualmente.
+
+Elige el lote.
+
+Escribe Este (E) y Norte (N).
+
+Elige Zona UTM (autodetectada por defecto).
+
+Toca "Agregar".
+
+Opción B — Pegar lista completa:
+
+Toca 📋 Pegar lista de coordenadas.
+
+Elige el lote.
+
+Pega las coordenadas en el área de texto, una por línea, en formato E,N o E;N.
+
+Toca "Cargar vértices".
+
+8.4. Subir fotos desde archivo
+En el contexto de un lote, toca 📸 Subir foto.
+
+Selecciona uno o varios archivos.
+
+La app comprime automáticamente y aplica el sello con fecha, hora y coordenadas del centroide del lote.
+
+El sello indicará: "Foto cargada desde oficina" (para distinguirla de las tomadas en campo).
+
+8.5. Guardar la inspección
+Al terminar las 9 secciones, toca "✅ Guardar inspección" al final.
+
+Revisa el resumen y confirma.
+
+La inspección se guarda en la hoja central de Google Sheets.
+
+Verás un toast: "Inspección guardada correctamente."
+
+8.6. Borrador local
+Mientras llenas el formulario, la app guarda un borrador cada 10 segundos en el navegador.
+
+Si cierras el navegador sin guardar, al volver a "Nueva inspección" te ofrecerá recuperar el borrador.
+
+Los borradores se eliminan automáticamente al guardar la inspección.
+
+📄 PASO 9 — Descargar y gestionar el CSV de coordenadas
+9.1. Descargar el CSV (una inspección)
+Desde el listado, el visor o el mapa, toca 📄 Descargar CSV.
+
+El archivo se descarga con el nombre <NOMBRE_Y_CEDULA>.csv (ej. JUAN_PEREZ_V-12345678.csv).
+
+El sistema marca automáticamente la inspección como CSV generado con la fecha y hora.
+
+9.2. Descarga masiva (varias inspecciones)
+En el Dashboard o en el listado, toca 📦 Descarga masiva de CSV.
+
+Se abre un modal para seleccionar:
+
+Rango de fechas.
+
+Estados (multi-selección).
+
+Técnico (solo clave maestra).
+
+Checkbox "Solo inspecciones pendientes de CSV" (recomendado).
+
+Toca "Descargar ZIP".
+
+Se genera un ZIP con un CSV por cada inspección incluida.
+
+Límite: máximo 100 inspecciones por descarga.
+
+⚠️ El CSV no se sube a Google Drive. Se descarga localmente y debes cargarlo manualmente en ATANCHA. El contenido completo también queda guardado en la hoja de cálculo central como respaldo.
+
+9.3. ¿Qué hacer con el CSV?
+Descárgalo desde el Panel Web.
+
+Abre ATANCHA y carga el archivo tal cual (no lo edites a mano).
+
+Vuelve al Panel Web y marca la inspección como "Cargada a ATANCHA" (ver Paso 10).
+
+✅ PASO 10 — Marcar una inspección como cargada en ATANCHA
+10.1. ¿Por qué marcar?
+Porque la carga a ATANCHA es manual y debe quedar constancia de cuándo y quién la hizo. Así todo el equipo sabe qué inspecciones ya están cargadas y cuáles faltan.
+
+10.2. Cómo marcar
+Desde el listado, el visor o el mapa, toca ✅ Marcar ATANCHA.
+
+Se abre un modal con:
+
+Confirmación: "¿Confirma que esta inspección fue cargada al sistema ATANCHA?"
+
+Campo opcional: Número de referencia o folio de ATANCHA (máx. 50 caracteres).
+
+Checkbox obligatorio: "Confirmo que he realizado la carga manual en ATANCHA."
+
+Toca "Confirmar".
+
+El sistema guarda automáticamente:
+
+estado_atancha = SI.
+
+fecha_carga_atancha = ahora.
+
+usuario_carga_atancha = tu correo.
+
+Verás un toast: "Inspección marcada como cargada a ATANCHA el dd/mm/aaaa HH:MM."
+
+10.3. Desmarcar (solo clave maestra)
+Si marcaste por error, la clave maestra puede desmarcar.
+
+En el modal, verás el botón "Desmarcar carga a ATANCHA".
+
+Se pedirá un motivo obligatorio (texto libre).
+
+Queda registrado en el log de auditoría.
+
+✏️ PASO 11 — Editar una inspección
+11.1. ¿Quién puede editar?
+Caso	Permiso
+Eres el creador (mismo correo)	✅ Sí, edición normal.
+Eres clave maestra y la inspección es ajena	✅ Sí, pero se marca como corrección no oficial.
+Eres institucional o técnico no creador	❌ No, solo lectura.
+11.2. Edición normal (tú eres el creador)
+Abre la ficha → toca ✏️ Editar.
+
+Se abre el mismo formulario pero con los datos cargados.
+
+Modifica lo que necesites.
+
+Al guardar, se crea una fila nueva con numero_correccion = 1 (o el siguiente), es_correccion = SI y es_correccion_no_oficial = NO.
+
+La fila anterior se conserva en el historial (nunca se borra).
+
+11.3. Corrección no oficial (clave maestra editando ajena)
+Al intentar editar una inspección ajena, se abre un modal:
+
+"Está a punto de modificar una inspección creada por otro usuario. Esta edición quedará registrada como corrección no oficial."
+
+Se te pedirá un motivo obligatorio (texto libre).
+
+Al guardar:
+
+Se crea una fila nueva con es_correccion = SI, es_correccion_no_oficial = SI, numero_correccion = siguiente, correo_editor = tu correo, motivo_correccion = texto.
+
+La inspección original sigue siendo la vigente para efectos de impresión por defecto.
+
+En el listado, la inspección aparecerá con un badge rojo "Corrección no oficial".
+
+11.4. Consultar correcciones no oficiales
+Abre la ficha original → verás el banner rojo.
+
+Toca 🔴 Ver correcciones no oficiales.
+
+Elige la corrección que quieras revisar.
+
+La corrección se muestra con marca de agua diagonal "CORRECCIÓN NO OFICIAL".
+
+👥 PASO 12 — Gestionar usuarios (solo clave maestra)
+12.1. Abrir el módulo
+En el menú lateral, toca 👥 Usuarios.
+
+Verás la tabla con todos los usuarios registrados:
+
+Nombre.
+
+Correo.
+
+Cédula.
+
+Rol.
+
+Estado (🟢 activo / 🔴 inactivo).
+
+Estados autorizados.
+
+Último login.
+
+Fecha de registro.
+
+12.2. Crear un nuevo usuario
+Toca ➕ Nuevo usuario arriba a la derecha.
+
+Llena:
+
+Nombre completo (obligatorio).
+
+Cédula (obligatorio).
+
+Correo (obligatorio, único).
+
+Rol (tecnico / institucional / clave_maestra).
+
+Estados autorizados manualmente (opcional; multi-selección).
+
+Contraseña inicial (o toca 🎲 para generarla).
+
+Checkbox: "Enviar correo de bienvenida con las credenciales" (recomendado).
+
+Toca "Crear usuario".
+
+Se envía el correo (si marcaste la casilla) con las credenciales.
+
+12.3. Editar un usuario
+Toca ✏️ Editar en la fila.
+
+Puedes cambiar: nombre, cédula, rol, estado (activo/inactivo), estados autorizados manuales.
+
+⚠️ No puedes cambiar el correo de un usuario (por trazabilidad).
+
+12.4. Resetear contraseña
+Toca 🔑 Resetear contraseña.
+
+Se genera una contraseña temporal y se envía por correo al usuario.
+
+El usuario deberá cambiarla al iniciar sesión.
+
+12.5. Resetear PIN
+Toca 🔒 Resetear PIN.
+
+Se invalida el PIN actual del usuario.
+
+El usuario deberá configurar uno nuevo la próxima vez que abra la app móvil.
+
+12.6. Activar / Desactivar
+Toca 🚫 Desactivar o ✅ Activar en la fila.
+
+Los usuarios desactivados no pueden iniciar sesión (ni en la app ni en el panel), pero sus inspecciones se conservan.
+
+12.7. Eliminar (con cuidado)
+Toca 🗑️ Eliminar.
+
+Solo funciona si el usuario no tiene inspecciones asociadas.
+
+Si tiene inspecciones, el sistema sugiere desactivarlo en lugar de eliminarlo (para no perder trazabilidad).
+
+Doble confirmación obligatoria.
+
+12.8. Autorizar estados adicionales
+Toca 🌎 Autorizar estados en la fila del usuario.
+
+Se abre un modal con todos los estados de Venezuela.
+
+Los estados que ya ve automáticamente (por crear inspecciones) aparecen marcados como "Automático".
+
+Los estados adicionales que autorices manualmente aparecen como "Manual".
+
+Al guardar, se actualiza el campo estados_autorizados_manual en la hoja SEGURIDAD.
+
+El usuario podrá ver inspecciones de esos estados aunque no haya creado ninguna allí.
+
+12.9. Auditoría de accesos
+En la ficha de cada usuario verás un botón "Ver auditoría".
+
+Muestra las últimas 50 acciones del usuario: login, ediciones, marcados ATANCHA, etc.
+
+Datos: timestamp, acción, detalle, IP.
+
+⚙️ PASO 13 — Configuración personal
+13.1. Abrir configuración
+En el menú lateral, toca ⚙️ Configuración.
+
+13.2. Preferencias personales
+Tema: Claro / Oscuro / Automático.
+
+Notificaciones del navegador: activar/desactivar.
+
+Cuenta:
+
+Ver tus datos (nombre, correo, cédula, rol).
+
+Cambiar contraseña (pide la actual + la nueva + confirmación).
+
+Cerrar sesión en todos los dispositivos (invalida tokens en otros equipos).
+
+13.3. Configuración del sistema (solo clave maestra)
+% legal de reserva del predio (por defecto 10 %).
+
+Límite de fotos por inspección (por defecto 20).
+
+Días de sesión (por defecto 7).
+
+Tamaño máximo de foto (por defecto 1600 px / 300 KB).
+
+Log de auditoría global (últimas 200 acciones del sistema).
+
+🆘 PROBLEMAS FRECUENTES Y CÓMO RESOLVERLOS
+❌ "No puedo iniciar sesión"
+Verifica que el correo y la contraseña estén bien escritos (revisa mayúsculas).
+
+Si es tu primer ingreso, tu supervisor debe haberte creado el usuario.
+
+Si olvidaste la contraseña, usa "Olvidé mi contraseña" en el login.
+
+Si nada funciona, contacta a la Clave Maestra para resetear tu cuenta.
+
+❌ "No veo ciertas inspecciones en el listado"
+Depende de tu rol:
+
+Técnico: solo ves las de tus estados autorizados.
+
+Institucional / Clave Maestra: debes ver todas.
+
+Si eres técnico y crees que falta alguna, pide a la Clave Maestra que te autorice ese estado manualmente.
+
+❌ "El botón Editar no aparece"
+No eres el creador de esa inspección y no tienes rol clave maestra.
+
+Solo el creador o una Clave Maestra pueden editar.
+
+Si crees que es un error, consulta con tu supervisor.
+
+❌ "No me deja marcar ATANCHA"
+Solo los roles institucional y clave maestra pueden marcar.
+
+Si eres técnico, pide a un usuario institucional que lo haga.
+
+Verifica que la inspección esté sincronizada (🟢).
+
+❌ "Al imprimir se corta el documento"
+En el diálogo de impresión, activa "Ajustar al ancho de página".
+
+Desactiva "Encabezados y pies de página" del navegador.
+
+Si usas Chrome, elige "Guardar como PDF" en lugar de imprimir directo.
+
+❌ "El mapa general tarda mucho en cargar"
+Si eres clave maestra, verifica que el toggle "Ver todas" esté apagado (por defecto).
+
+Usa los filtros para reducir la cantidad de polígonos visibles.
+
+Si sigue lento, puede ser tu conexión a internet.
+
+❌ "No puedo descargar el CSV"
+Verifica que la inspección tenga al menos un lote trazado.
+
+Verifica que el nombre y la cédula del fichado estén completos.
+
+Reintenta con otro navegador si el problema persiste.
+
+❌ "Se me borró el borrador de una transcripción"
+El borrador se guarda cada 10 s en el navegador.
+
+Si cerraste el navegador, al volver a "Nueva inspección" debería ofrecerte recuperarlo.
+
+Si usas modo incógnito, los borradores no se guardan. Usa el modo normal.
+
+⚡ CONSEJOS RÁPIDOS PARA EL TRABAJO DIARIO
+💡	Consejo
+📶	Trabaja siempre con conexión estable. El panel no funciona offline.
+🖨️	Imprime en blanco y negro y a doble cara para ahorrar papel y tinta.
+📄	Descarga el CSV justo después de marcar ATANCHA para tener todo en orden.
+🔍	Usa el buscador por cédula cuando el productor venga presencialmente.
+🗺️	No actives "Ver todas" en el mapa general salvo que sea necesario (puede tardar).
+👥	Si eres clave maestra, revisa la auditoría de accesos al menos una vez a la semana.
+📋	Usa los filtros del listado para encontrar inspecciones pendientes de ATANCHA o CSV.
+⚙️	Cambia tu contraseña periódicamente y nunca la compartas.
+📤	Exporta el listado filtrado cuando necesites hacer análisis externos.
+🔴	Revisa las correcciones no oficiales antes de imprimir una ficha, para estar al tanto.
+📞 SOPORTE Y CONTACTO
+Correo de soporte: intiinspecciones@gmail.com
+
+Clave Maestra institucional: contacta a tu supervisor para gestiones de usuarios, autorizaciones de estados o correcciones.
+
+🏁 RESUMEN EN 10 PASOS (para tener siempre presente)
+🔐 Inicia sesión con tu correo institucional.
+
+🏠 Revisa el Dashboard para tener una vista rápida del estado general.
+
+📋 Filtra el listado de inspecciones según lo que necesites revisar.
+
+👁️ Abre la ficha de una inspección para verla completa.
+
+🖨️ Imprime o guarda como PDF cuando el productor lo necesite.
+
+📄 Descarga el CSV de coordenadas para cargarlo en ATANCHA.
+
+✅ Marca ATANCHA cuando hayas hecho la carga manual.
+
+🗺️ Consulta el mapa general para ver la ubicación de los predios.
+
+🔍 Busca por cédula cuando el productor venga presencialmente.
+
+➕ Transcribe una ficha nueva si el productor no fue visitado en campo.
+
+✨ RECUERDA
+El panel web requiere internet. No funciona offline.
+
+Solo el creador o una Clave Maestra pueden editar una inspección.
+
+Toda corrección no oficial queda registrada con motivo, editor y fecha.
+
+El CSV se descarga localmente, no se sube a Drive. Debes cargarlo tú en ATANCHA.
+
+Cada usuario es responsable de su cuenta. No compartas tu contraseña.
+
+Cualquier duda, consulta a tu supervisor antes de forzar acciones delicadas (eliminar usuarios, desmarcar ATANCHA, etc.).
+
+Inspecciones ARQ 3D – Desarrollado por Ernesto Daniel Rosa Cobo
+(Diseñado para la gestión/atención de procesos del INTI)
+
+Versión del manual: 1.0.0 — Fecha: 10/11/2026
+
+¿Necesitas también el manual de instalación/despliegue para el administrador del sistema, o el manual de la Clave Maestra con las funciones avanzadas (auditoría, gestión de roles, desmarcar ATANCHA)?
+
+This response is AI-generated, for reference only.
+
+
+
+
+
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+

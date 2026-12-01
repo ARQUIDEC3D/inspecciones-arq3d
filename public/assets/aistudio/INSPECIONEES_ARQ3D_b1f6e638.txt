@@ -1,0 +1,4530 @@
+🔷 BLOQUE 1 (VERSIÓN FINAL AJUSTADA) — CONTEXTO GENERAL, ARQUITECTURA, IDENTIDAD VISUAL, ROLES Y SEGURIDAD
+NOTA DE ACTUALIZACIÓN CLAVE: El nombre de la aplicación, del panel web, del manifest PWA y de toda la interfaz es "Inspecciones ARQ 3D" (no "INSPECCIONES INTI"). Es un proyecto personal e independiente creado por Ernesto Daniel Rosa Cobo (con asistencia de IA). No fue solicitado por el INTI ni cuenta con encargo oficial. La aplicación alimenta al SPAP (sistema que el propio autor creó en Excel para el INTI), pero el INTI solo aparece en: (a) la leyenda de crédito obligatoria, (b) el pie de la ficha impresa que especifica "para el Instituto Nacional de Tierras", y (c) la referencia al sistema SPAP como destino de los datos.
+
+INSTRUCCIÓN AL MODELO DE IA: Este es el Bloque 1 de 5 del sistema Inspecciones ARQ 3D. Debes leer los 5 bloques completos antes de generar una sola línea de código. No omitas ninguna especificación. Si algo es ambiguo, elige la opción más robusta y documenta la decisión en el archivo DECISIONES.md. El sistema se compone de una PWA instalable + un panel web + un backend serverless en Google Apps Script conectado a Google Sheets y Google Drive. Todo el texto de la interfaz en español venezolano. Fechas en formato dd/mm/aaaa. Números con punto decimal y 4 decimales para hectáreas.
+
+1.1 — IDENTIDAD DEL SISTEMA
+Elemento	Valor exacto
+Nombre oficial de la aplicación	Inspecciones ARQ 3D
+Nombre del panel web	Inspecciones ARQ 3D (es el mismo producto en versión escritorio)
+Desarrollador	Ernesto Daniel Rosa Cobo
+Naturaleza del proyecto	Proyecto personal e independiente, creado por el autor con asistencia de IA. No fue solicitado por el INTI ni cuenta con encargo oficial previo.
+Sistema alimentado	SPAP (Sistema de Procesos Agroproductivos, creado en Excel por el propio autor). La ficha de campo que produce esta app alimenta al SPAP.
+Leyenda de crédito obligatoria (usar exactamente esta cadena)	Inspecciones ARQ 3D– Desarrollado por Ernesto Daniel Rosa Cobo (Diseñado para la gestión/atención de procesos del INTI)
+Cuenta de correo del backend	intiinspecciones@gmail.com
+Nombre de la PWA en el manifest	Inspecciones ARQ 3D
+Siglas internas del proyecto (solo código)	ARQUIDEC_3D (para nombres de archivos, IDs y variables internas; no se muestra al usuario salvo en el crédito visible)
+Idioma de toda la interfaz	Español venezolano
+Formato de fechas	dd/mm/aaaa (ej. 05/11/2026)
+Formato de hora	HH:MM:SS en 24 horas
+Formato de números	Punto decimal. Hectáreas con 4 decimales (ej. 1234.5656). Metros cuadrados con 0 decimales. Sin separador de miles visible en campos editables
+Unidad monetaria	No aplica (el sistema no maneja dinero)
+Unidades de superficie	Hectáreas (ha) con 4 decimales; metros cuadrados (m²) con 0 decimales
+Coordenadas	UTM (Este y Norte, sin decimales) y lat/lon decimal (6 decimales) como referencia
+Regla de uso del nombre "INTI": el nombre INTI (Instituto Nacional de Tierras) NO debe aparecer en encabezados de la app, títulos de pantalla, nombre del manifest, título del panel web, ni mensajes genéricos de la interfaz. Solo se permite en tres lugares específicos:
+
+La leyenda de crédito obligatoria (...procesos del INTI)).
+
+El pie de la ficha impresa: Ficha generada por Inspecciones ARQ 3D — Para el Instituto Nacional de Tierras.
+
+Referencias explícitas al sistema SPAP como sistema destino de los datos.
+
+Cualquier otro uso debe justificarse en DECISIONES.md.
+
+1.2 — OBJETIVO DEL SISTEMA
+Desarrollar Inspecciones ARQ 3D (proyecto personal e independiente de Ernesto Daniel Rosa Cobo, con asistencia de IA), compuesto por tres piezas que trabajan de forma coordinada:
+
+Pieza 1 — Aplicación móvil de campo (PWA instalable)
+Registrar la ficha de caracterización SPAP completa (antes llamada FINPSP-HAEPA). Esta app alimenta con esa ficha al SPAP.
+
+Trazar polígonos georreferenciados de uno o varios lotes del predio (manual táctil o seguimiento GPS).
+
+Tomar fotografías con sello forense (fecha, hora, UTM, lote, ID).
+
+Registrar un campo de "Observaciones" de texto libre (ver 1.9.1), ubicado después de la sección de mapa de geolocalización. Destinado a destacar problemáticas, situaciones irregulares o aclaraciones que no caben en los campos estructurados de la ficha SPAP.
+
+Guardar localmente de forma instantánea (resiliente a apagones).
+
+Sincronizar automáticamente con Google Sheets + Drive al reconectar.
+
+Generar y descargar el CSV de coordenadas en el formato que exige ATANCHA.
+
+Pieza 2 — Panel web
+Recibir y visualizar inspecciones sincronizadas desde campo.
+
+Transcribir fichas cuando el productor acuda presencialmente.
+
+Buscar sujetos por cédula con filtro de estado (ver 1.6.5).
+
+Consultar el mapa general con todos los polígonos (con restricciones de visibilidad por estado y rol).
+
+Imprimir la ficha técnica en formato documento limpio (ahorro de papel).
+
+Descargar el CSV de coordenadas para carga manual en ATANCHA.
+
+Marcar manualmente cuándo una inspección fue cargada a ATANCHA (con fecha y usuario).
+
+Gestionar usuarios (solo Clave Maestra).
+
+Pieza 3 — Backend serverless (Google Apps Script)
+Escribe de forma append-only en la hoja INSPECCIONES.
+
+Sube fotos a Google Drive (carpeta configurada).
+
+Valida credenciales contra la hoja SEGURIDAD.
+
+Envía correos de recuperación con MailApp.
+
+Flujo operativo general
+Técnico abre la PWA en campo (posiblemente sin señal).
+
+Se autentica con correo + PIN de 4 dígitos.
+
+Llena la ficha SPAP, traza polígonos, toma fotos y registra observaciones.
+
+Todo se guarda en IndexedDB automáticamente.
+
+Al reconectar, sube a Sheets + Drive en orden FIFO.
+
+Personal de oficina abre el panel web, revisa, imprime, descarga CSV y marca carga a ATANCHA.
+
+Fuera del alcance
+No incluye firma digital ni captura de firma en canvas.
+
+No incluye aprobación/rechazo de inspecciones.
+
+No integra directamente con ATANCHA (carga manual).
+
+No envía notificaciones push (solo notificaciones internas y correos de recuperación).
+
+No incluye mapas 3D, mediciones volumétricas ni edición colaborativa en tiempo real para usuarios con clave normal.
+
+La Clave Maestra sí ve en el panel de mapa completo todos los registros sincronizados desde la nube (supervisión total, cualquier estado, cualquier técnico).
+
+1.3 — STACK TECNOLÓGICO OBLIGATORIO
+(Sin cambios respecto al original.) HTML5 + Tailwind vía CDN + JS ES Modules; IndexedDB (con fallback LocalStorage); Leaflet + Esri World Imagery; Service Worker + Cache API; Google Apps Script V8; Google Sheets; Google Drive; autenticación custom (SHA-256 + salt); MailApp; compresión Canvas HTML5 (calidad 0.7, máx 1600 px); Turf.js o WGS84→UTM propio; manifest + SW + HTTPS en Firebase Hosting o GitHub Pages.
+
+1.4 — CONFIGURACIÓN DEL BACKEND
+1.4.1 — Cuenta del backend
+Correo: intiinspecciones@gmail.com
+
+Nombre del producto: Inspecciones ARQ 3D
+
+Desarrollador: Ernesto Daniel Rosa Cobo
+
+Crédito obligatorio: Inspecciones ARQ 3D– Desarrollado por Ernesto Daniel Rosa Cobo (Diseñado para la gestión/atención de procesos del INTI)
+
+1.4.2 — Hoja de cálculo central
+SHEET_ID: 1YhQreP_nFV7ERguaXKk5vw0Ozh6zQ3nkuXJKF2MpUIg (el ID no cambia; solo la etiqueta visible puede renombrarse)
+
+Nombre visible sugerido del spreadsheet: INSPECCIONES_ARQ3D_BD
+
+URL: https://docs.google.com/spreadsheets/d/1YhQreP_nFV7ERguaXKk5vw0Ozh6zQ3nkuXJKF2MpUIg/edit
+
+Pestañas obligatorias: INSPECCIONES, SEGURIDAD, CATALOGOS
+
+1.4.3 — Carpeta de Drive para fotos
+DRIVE_FOLDER_ID: 1l-g3q6lH2pJ8SBG4WuoCVTPs7yRvsa2q
+
+URL: https://drive.google.com/drive/folders/1l-g3q6lH2pJ8SBG4WuoCVTPs7yRvsa2q
+
+Estructura automática:
+
+text
+<DRIVE_FOLDER_ID>/
+├── 2026/
+│   ├── 01_Enero/
+│   │   ├── <id_inspeccion_1>/
+│   │   │   ├── foto_01.jpg
+│   │   │   ├── foto_02.jpg
+│   │   └── <id_inspeccion_2>/
+│   └── 02_Febrero/
+└── 2027/
+1.4.4 — URL del Web App de Apps Script
+API_URL: https://script.google.com/macros/s/AKfycbzgAbsiNVPJnJDsy8ajpFc-ZXRAthBuYDcf9vTJnXkccqLwtibM7Rvvuyn6jaUq7GFV/exec
+
+1.4.5 — Archivo config.js de la PWA (ACTUALIZADO)
+javascript
+// config.js — Configuración global de Inspecciones ARQ 3D
+// Proyecto personal e independiente creado por Ernesto Daniel Rosa Cobo (con asistencia de IA).
+// No fue solicitado por el INTI ni cuenta con encargo oficial. Alimenta al sistema SPAP.
+window.CONFIG = {
+  // Identidad operativa
+  APP_NAME: "Inspecciones ARQ 3D",
+  APP_VERSION: "1.0.0",
+  PRODUCT_NAME: "Inspecciones ARQ 3D",
+  DEVELOPER_NAME: "Ernesto Daniel Rosa Cobo",
+  DEVELOPER_CREDIT: "Inspecciones ARQ 3D– Desarrollado por Ernesto Daniel Rosa Cobo (Diseñado para la gestión/atención de procesos del INTI)",
+  TARGET_SYSTEM: "SPAP",
+  SYSTEM_EMAIL: "intiinspecciones@gmail.com",
+
+  // Backend
+  API_URL: "https://script.google.com/macros/s/AKfycbzgAbsiNVPJnJDsy8ajpFc-ZXRAthBuYDcf9vTJnXkccqLwtibM7Rvvuyn6jaUq7GFV/exec",
+  SHEET_ID: "1YhQreP_nFV7ERguaXKk5vw0Ozh6zQ3nkuXJKF2MpUIg",
+  DRIVE_FOLDER_ID: "1l-g3q6lH2pJ8SBG4WuoCVTPs7yRvsa2q",
+
+  // Límites
+  MAX_FOTOS: 20,
+  MAX_FOTO_WIDTH: 1600,
+  FOTO_JPEG_QUALITY: 0.7,
+  PIN_DIGITS: 4,
+  PIN_MAX_INTENTOS: 5,
+  PIN_BLOQUEO_SEGUNDOS: 30,
+  PIN_BLOQUEO_TOTAL_INTENTOS: 15,
+  AUTOSAVE_SEGUNDOS: 5,
+  SESSION_DIAS: 7,
+  MAX_CARACTERES_OBSERVACIONES: 1500,
+
+  // Formato numérico
+  DECIMALES_HECTAREAS: 4,
+  DECIMALES_METROS: 0,
+
+  // Recursos visuales — ÚNICO logo central + fondo
+  LOGO_PRINCIPAL: "https://drive.google.com/thumbnail?id=1IFAwjwNJ4MzntRuzw2M_C37SoN7vpsEY&sz=w400",
+  BACKGROUND_IMAGE: "https://drive.google.com/thumbnail?id=1KCuibMlfszSMHUbYDIc1MEBMNQvv5aAu&sz=w1920",
+
+  // Paleta
+  COLORS: {
+    light: {
+      bg: "#FFFFFF", surface: "#F5F5F5",
+      text: "#1A1A1A", textSecondary: "#555555",
+      primary: "#1B5E20", primaryHover: "#2E7D32",
+      accent: "#FFC107", info: "#0D47A1",
+      danger: "#C62828", border: "#E0E0E0"
+    },
+    dark: {
+      bg: "#1A1A1A", surface: "#2A2A2A",
+      text: "#F5F5F5", textSecondary: "#B0B0B0",
+      primary: "#2E7D32", primaryHover: "#43A047",
+      accent: "#FFD54F", info: "#1565C0",
+      danger: "#E53935", border: "#3A3A3A"
+    }
+  }
+};
+En index.html, cargar antes de cualquier otro script:
+
+html
+<script src="config.js"></script>
+<script src="app.js" type="module"></script>
+1.5 — IDENTIDAD VISUAL
+1.5.1 — Paleta obligatoria
+(Sin cambios.) Mismos valores hex definidos en config.js. Prohibido usar colores fuera de la paleta salvo justificación en DECISIONES.md.
+
+1.5.2 — Tipografía
+(Sin cambios.) Fuente del sistema sans-serif; tamaños 16/14/18/24 px; pesos 400/600/700.
+
+1.5.3 — Espaciado y componentes
+(Sin cambios.) Botones ≥48 px, campos ≥48 px, cards 12 px radio, Lucide/Heroicons, barra inferior con safe-area-inset-bottom.
+
+1.5.4 — Ubicación del logo y recursos visuales (UN SOLO LOGO)
+Regla general: solo existe un logo central (LOGO_PRINCIPAL) y una imagen de fondo (BACKGROUND_IMAGE). No hay LOGO_GRANDE, LOGO_SECUNDARIO ni LOGO_PIE.
+
+Contexto	Comportamiento
+Ficha técnica impresa	Sin logo. Solo el título textual (ver 1.5.5) y el pie de crédito.
+Pantalla principal de la PWA	Logo principal centrado arriba, altura 48 px.
+Encabezado del panel web	Logo principal centrado, altura 40 px, junto al texto "Inspecciones ARQ 3D".
+Pantalla de login	Fondo BACKGROUND_IMAGE con overlay oscuro 40 %; logo principal centrado, altura 96 px; título "Inspecciones ARQ 3D".
+Ícono de instalación PWA (manifest)	LOGO_PRINCIPAL exportado a PNG 192×192 y 512×512.
+Splash / loading	LOGO_PRINCIPAL centrado sobre BACKGROUND_IMAGE.
+Pie de la PWA y del panel web	Texto de crédito (sin logo): Inspecciones ARQ 3D– Desarrollado por Ernesto Daniel Rosa Cobo (Diseñado para la gestión/atención de procesos del INTI)
+Los enlaces de Drive se usan en formato thumbnail (https://drive.google.com/thumbnail?id=<ID>&sz=w<ancho>). Los archivos deben estar compartidos como "Cualquier persona con el enlace – Lector".
+
+1.5.5 — Encabezado y pie de la ficha técnica impresa (SIN LOGO)
+Encabezado al imprimir (solo texto):
+
+text
+┌──────────────────────────────────────────────────────────────────┐
+│                                                                  │
+│           FICHA DE CARACTERIZACIÓN                               │
+│           DEL SUJETO INSPECCIONADO                               │
+│                                                                  │
+│           (NOMBRE Y CÉDULA DEL FICHADO)                          │
+│                                                                  │
+│           Sistema Inspecciones ARQ 3D                            │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+Pie de la ficha impresa (solo texto):
+
+text
+────────────────────────────────────────────────────────────────────
+Ficha generada por Inspecciones ARQ 3D — Para el Instituto Nacional de Tierras
+Inspecciones ARQ 3D– Desarrollado por Ernesto Daniel Rosa Cobo (Diseñado para la gestión/atención de procesos del INTI)
+Inspección realizada por: <nombre del técnico> (<correo del técnico>)
+Fecha de inspección: dd/mm/aaaa HH:MM:SS
+ID de inspección: <id_inspeccion>
+Nota: el nombre "Instituto Nacional de Tierras" en el pie es la única aparición institucional en el documento impreso, porque la ficha está destinada a ser usada en procesos del INTI. No implica que el INTI sea propietario del software.
+
+1.5.6 — Sin firma digital
+(Sin cambios.) Solo espacios físicos al imprimir:
+
+"Firma del productor: ___________________________"
+
+"Firma del técnico: ___________________________"
+
+1.6 — ROLES, PERMISOS Y CONTROL DE ACCESO
+1.6.1 — Roles del sistema
+Rol (valor interno)	Nombre visible	Permisos
+tecnico	Técnico de campo	Crear inspecciones; ver (solo lectura) todos los sujetos de los estados donde haya creado al menos una inspección; editar SOLO las propias; sincronizar; ver catálogos; buscar sujetos por cédula filtrados por estado.
+institucional	Usuario institucional	Ver todas las inspecciones de todos los estados (alcance nacional, solo lectura); descargar CSV; marcar carga a ATANCHA (con fecha y usuario); imprimir ficha; buscar por cédula en cualquier estado. NO editar.
+clave_maestra	Clave Maestra	Todos los permisos del institucional + ver en el panel de mapa completo todos los registros sincronizados desde la nube + editar cualquier inspección (marcada como corrección no oficial) + gestionar usuarios + autorizar estados adicionales manualmente.
+1.6.2 — Reglas de edición (trazabilidad estricta)
+(Sin cambios respecto al original.)
+
+Regla 1 — Edición propia: crea fila NUEVA con es_correccion = SI, numero_correccion = siguiente, id_inspeccion_original, correo_editor, fecha_correccion, es_correccion_no_oficial = NO.
+
+Regla 2 — Clave Maestra editando ajena: crea fila nueva con es_correccion_no_oficial = SI y motivo_correccion obligatorio. Badge rojo en el panel.
+
+Regla 3 — Rechazo: otros roles ven el botón Editar oculto y mensaje: "No tiene permisos para editar esta inspección. Solo el creador original o un usuario con Clave Maestra puede modificarla."
+
+Regla 4 — Historial: todas las versiones se conservan. Ficha vigente = mayor numero_correccion con es_correccion_no_oficial = NO.
+
+1.6.3 — Recuperación de contraseña
+(Sin cambios.) Recuperación por correo. Asunto: Clave de acceso — Inspecciones ARQ 3D. Cuerpo formal. Se mantiene clave_recuperacion_cifrada (AES reversible) junto a hash_clave (SHA-256 + salt) por requisito funcional explícito.
+
+1.6.4 — PIN de acceso rápido
+(Sin cambios.) 4 dígitos; 5 fallos → bloqueo 30 s; 15 fallos consecutivos → borra sesión persistente. Cambio de PIN desde Perfil con validación de contraseña.
+
+1.6.5 — Visibilidad por estado y búsqueda por cédula
+Estados activos del usuario (rol tecnico): se calculan automáticamente a partir de las inspecciones creadas por ese técnico (correo_creador == correo_autenticado). Cada vez que crea una inspección en un estado nuevo, ese estado se añade a su lista visible.
+
+Reglas:
+
+Toda inspección incluye obligatoriamente el campo estado (estado de Venezuela del sujeto).
+
+El panel web ofrece búsqueda por cédula con filtro de estado:
+
+El usuario elige uno de sus estados activos (o "Todos mis estados").
+
+Ingresa la cédula (parcial o completa).
+
+Devuelve coincidencias, aunque no las haya creado él (solo lectura para las ajenas).
+
+Restricción: el técnico no puede editar sujetos ajenos.
+
+Rol institucional: ve y busca en todos los estados por defecto (alcance nacional).
+
+Rol clave_maestra: ve absolutamente todo, sin restricción de estado, con vista completa de la nube.
+
+Autorización manual por Clave Maestra: puede otorgar a un técnico acceso de lectura a estados adicionales sin que este haya creado inspecciones allí. Se registra en estados_autorizados_manual de SEGURIDAD.
+
+Privacidad: la regla de visibilidad no se explica al usuario final en la interfaz; se aplica silenciosamente en el filtrado. Se documenta en DECISIONES.md y en el módulo "Usuarios" del panel web.
+
+Columnas adicionales:
+
+En INSPECCIONES → estado (texto).
+
+En SEGURIDAD → estados_autorizados_manual (CSV de estados extra otorgados por Clave Maestra).
+
+1.7 — REGLAS DE SINCRONIZACIÓN (APPEND-ONLY)
+(Sin cambios.) IndexedDB instantáneo; cola FIFO de reconexión; reintentos con backoff 5 s / 15 s / 45 s / 2 min / 5 min; 5 intentos; log local de 100 ops; notificaciones con badge de conexión y contador de pendientes. timestamp_inspeccion inalterable. La columna observaciones viaja dentro del mismo payload de inspección.
+
+1.8 — PANTALLAS Y NAVEGACIÓN
+1.8.1 — App móvil (PWA)
+Barra inferior fija: 🏠 Inicio · 📝 Nueva inspección · 🗺️ Mapa · ⏳ Pendientes · 👤 Perfil.
+
+Modales/secundarias: Login, PIN, Recuperación, Registro de usuario, Resumen de inspección, Ficha imprimible, Mapa general con popup, Cámara forense.
+
+En la pantalla principal y en login se muestra el crédito: Inspecciones ARQ 3D– Desarrollado por Ernesto Daniel Rosa Cobo (Diseñado para la gestión/atención de procesos del INTI).
+
+1.8.2 — Panel web
+Menú lateral / hamburguesa:
+
+🏠 Inicio — Dashboard con contadores.
+
+📋 Inspecciones — Listado con filtros; buscador de sujetos por cédula con filtro de estado; exportar CSV.
+
+➕ Nueva inspección — Formulario idéntico al de campo.
+
+🗺️ Mapa general — Popup de polígonos. Clave Maestra ve todo lo sincronizado; institucional ve todos los estados en solo lectura; técnico ve solo sus estados activos.
+
+👥 Usuarios — Solo Clave Maestra (incluye autorización manual de estados).
+
+⚙️ Configuración — Tema, preferencias, cuenta.
+
+Encabezado fijo: logo principal centrado, título "Inspecciones ARQ 3D", nombre del usuario autenticado con menú (Perfil, Cerrar sesión), indicador de conexión.
+
+Pie del panel: Inspecciones ARQ 3D– Desarrollado por Ernesto Daniel Rosa Cobo (Diseñado para la gestión/atención de procesos del INTI).
+
+1.8.3 — Diferencias app vs web
+(Sin cambios.) App: PIN persistente, offline total, cámara, GPS, mapas offline, sincronización automática. Web: login solo correo + contraseña, requiere conexión, sin GPS/cámara (subida desde archivo con compresión), transcripción manual, impresión, gestión de usuarios, marca ATANCHA.
+
+1.9 — HOJA DE CÁLCULO (INSPECCIONES_ARQ3D_BD)
+1.9.1 — Pestaña INSPECCIONES
+Columna	Tipo	Descripción
+id_inspeccion	UUID v4	ID único de la original
+id_inspeccion_original	UUID v4	Apunta al ID original si es corrección; vacío si es original
+numero_correccion	Entero	0 = original, 1 = 1.ª corrección, …
+es_correccion	SI/NO	
+es_correccion_no_oficial	SI/NO	SI si la corrección la hizo alguien distinto al creador
+correo_creador	Email	
+correo_editor	Email	
+motivo_correccion	Texto	Obligatorio para correcciones no oficiales
+estado	Texto (NUEVO)	Estado de Venezuela. Alimenta la visibilidad por estado
+timestamp_inspeccion	ISO 8601	Inalterable
+fecha_correccion	ISO 8601	
+estado_atancha	SI/NO	
+fecha_carga_atancha	ISO 8601	
+usuario_carga_atancha	Email	
+csv_generado	SI/NO	
+fecha_csv	ISO 8601	
+csv_coordenadas_contenido	Texto largo	
+nombre_archivo_csv	Texto	<NOMBRE_Y_CEDULA_DEL_FICHADO>.csv
+urls_fotos	Texto largo	Separadas por ;
+geometria_geojson	JSON	FeatureCollection de lotes
+observaciones	Texto libre (NUEVO)	Después de la sección de mapa de geolocalización. Máx. recomendado: 1500 caracteres
+...	...	(Bloque 4 detalla el resto)
+1.9.2 — Pestaña SEGURIDAD
+Columna	Tipo
+id_usuario	UUID
+correo	Email único
+hash_clave	SHA-256 + salt
+salt	Cadena aleatoria
+clave_recuperacion_cifrada	AES
+nombre	Texto
+cedula	Texto
+rol	tecnico / institucional / clave_maestra
+fecha_registro	ISO 8601
+activo	SI / NO
+pin_hash	SHA-256 + salt
+pin_salt	Salt
+intentos_pin_fallidos	Entero
+bloqueo_pin_hasta	ISO 8601
+estados_autorizados_manual	Texto (NUEVO) — CSV de estados extra otorgados por Clave Maestra
+1.9.3 — Pestaña CATALOGOS
+(Sin cambios.) clave, json, fecha_actualizacion.
+
+1.10 — CRITERIOS DE ACEPTACIÓN (ACTUALIZADOS)
+✅ La app, el panel web y el manifest se identifican como Inspecciones ARQ 3D (no "INSPECCIONES INTI").
+
+✅ El proyecto se trata en toda la documentación y en los comentarios del código como proyecto personal e independiente de Ernesto Daniel Rosa Cobo, creado con asistencia de IA. No se asume encargo oficial ni autorización del INTI.
+
+✅ La app declara explícitamente que alimenta al SPAP.
+
+✅ No existe ninguna mención de "Propiedad del INTI", "Derechos reservados INTI" ni similar.
+
+✅ El nombre "INTI" aparece solo en: (a) la leyenda de crédito obligatoria, (b) el pie de la ficha impresa (Ficha generada por Inspecciones ARQ 3D — Para el Instituto Nacional de Tierras), (c) referencias al sistema SPAP como destino de datos.
+
+✅ El crédito Inspecciones ARQ 3D– Desarrollado por Ernesto Daniel Rosa Cobo (Diseñado para la gestión/atención de procesos del INTI) aparece exactamente en: pie de la PWA, pie del panel web, pantalla de login, pantalla de inicio, encabezados de documentación y metadatos.
+
+✅ Las siglas internas de código usan ARQUIDEC_3D.
+
+✅ La ficha de campo se llama SPAP (nunca FINPSP-HAEPA).
+
+✅ Formato numérico: punto decimal, 4 decimales para hectáreas, 0 decimales para m².
+
+✅ Existe el campo observaciones (texto libre, 1500 caracteres recomendados) después de la sección de mapa de geolocalización.
+
+✅ config.js contiene APP_NAME: "Inspecciones ARQ 3D", PRODUCT_NAME, DEVELOPER_NAME, DEVELOPER_CREDIT, TARGET_SYSTEM, LOGO_PRINCIPAL, BACKGROUND_IMAGE y todos los límites.
+
+✅ Paleta estricta; modo claro/oscuro con persistencia.
+
+✅ Un solo logo central; la ficha impresa va sin logo, solo título "FICHA DE CARACTERIZACIÓN DEL SUJETO INSPECCIONADO" y pie de crédito.
+
+✅ Login correo + contraseña; PIN opcional 4 dígitos con bloqueo 30 s.
+
+✅ Recuperación por correo con asunto Clave de acceso — Inspecciones ARQ 3D.
+
+✅ Tres roles con sus permisos exactos, incluyendo visibilidad por estado.
+
+✅ Panel web permite búsqueda por cédula con filtro de estado (ajenos en solo lectura).
+
+✅ Clave Maestra ve en el mapa completo todos los registros sincronizados desde la nube.
+
+✅ Edición genera fila nueva con trazabilidad; correcciones no oficiales con badge rojo y motivo obligatorio.
+
+✅ Sincronización append-only FIFO; timestamp_inspeccion inalterable.
+
+✅ App con 5 pantallas y barra inferior; panel web con 6 módulos y menú lateral.
+
+✅ Hoja con 3 pestañas y encabezados actualizados (estado, observaciones, estados_autorizados_manual).
+
+✅ No hay firma digital.
+
+✅ DECISIONES.md documenta lo no especificado.
+
+RESUMEN DE CAMBIOS RESPECTO A LA VERSIÓN ANTERIOR
+#	Cambio	Ubicación
+1	INSPECCIONES INTI → Inspecciones ARQ 3D en TODOS los lugares (app, panel web, manifest, login, títulos, config, documentación)	Todo el documento
+2	Nombre del manifest PWA = Inspecciones ARQ 3D	§1.1, §1.4.5, §1.10
+3	APP_NAME y PRODUCT_NAME = Inspecciones ARQ 3D	§1.4.5, §1.10
+4	Proyecto declarado como creado por el autor con asistencia de IA, no solicitado por el INTI	§1.1, §1.2, §1.10
+5	INTI solo aparece en: crédito obligatorio, pie de ficha impresa, referencia al SPAP	§1.1, §1.5.5, §1.10
+6	Añadido TARGET_SYSTEM: "SPAP" y nota de que la app alimenta al SPAP	§1.1, §1.2, §1.4.5
+7	Asunto de recuperación: Clave de acceso — Inspecciones ARQ 3D	§1.6.3, §1.10
+8	Encabezado de ficha impresa: "Sistema Inspecciones ARQ 3D" (sin mención al INTI)	§1.5.5
+9	Pie de ficha impresa: Ficha generada por Inspecciones ARQ 3D — Para el Instituto Nacional de Tierras + crédito	§1.5.5
+10	Encabezado del panel web: "Inspecciones ARQ 3D"	§1.8.2
+11	Spreadsheet nombre visible sugerido: INSPECCIONES_ARQ3D_BD (SHEET_ID sin cambios)	§1.4.2
+12	Todas las correcciones anteriores se mantienen: ARQUIDEC_3D, SPAP, 4 decimales ha, observaciones 1500, visibilidad por estado, búsqueda por cédula, logo único + fondo, INTI fuera de la interfaz	Todo el documento
+🚦 FIN DEL BLOQUE 1 (VERSIÓN FINAL AJUSTADA)
+
+Este bloque está listo para acompañar los Bloques 2–5 en la conversación con Google AI Studio. Recuerda: no programar hasta leer los 5 bloques completos, y cualquier decisión no cubierta debe registrarse en DECISIONES.md manteniendo el mismo criterio: proyecto personal e independiente, con asistencia de IA, orientado a alimentar al SPAP, sin encargo oficial del INTI.
+
+
+
+
+---------------------------------------------------
+
+🔷 BLOQUE 2 (VERSIÓN INTEGRADA FINAL) — APLICACIÓN DE CAMPO: FORMULARIO DINÁMICO SPAP (FICHA DE CARACTERIZACIÓN DEL SUJETO INSPECCIONADO)
+NOTA DE INTEGRACIÓN: Este Bloque 2 integra las correcciones oficiales (2.6.6 multiselección de clase de suelo, 2.9.2 superficie total automática desde mapa con override de respaldo, 2.12.7 nuevas columnas) y queda alineado con el Bloque 1 (Versión Final Ajustada) en identidad (Inspecciones ARQ 3D), nomenclatura (SPAP, ARQUIDEC_3D), formatos (4 decimales ha, 0 m²), columna estado, columna observaciones y regla de visibilidad por estado. El documento es autocontenido y reemplaza íntegramente el Bloque 2 anterior.
+
+INSTRUCCIÓN AL MODELO DE IA: Este es el Bloque 2 de 5 del sistema Inspecciones ARQ 3D (proyecto personal e independiente de Ernesto Daniel Rosa Cobo, con asistencia de IA, que alimenta al sistema SPAP). Debes leer los 5 bloques completos antes de generar código. No omitas ninguna especificación. Todo el texto de la interfaz en español venezolano. Fechas en dd/mm/aaaa. Hectáreas con 4 decimales, m² con 0 decimales. El formulario se llama Ficha de Caracterización del Sujeto Inspeccionado (SPAP) — nunca FINPSP-HAEPA. El nombre "INTI" no debe aparecer en la interfaz (solo en el crédito obligatorio, en el pie de la ficha impresa y en referencias al sistema SPAP). Cualquier decisión no cubierta debe registrarse en DECISIONES.md.
+
+2.1 — ESTRUCTURA GENERAL DEL FORMULARIO
+El formulario Ficha de Caracterización del Sujeto Inspeccionado (SPAP) se compone de 7 secciones + 1 sección de mapa + 1 sección de observaciones, presentadas en orden fijo y secuencial dentro de la app móvil:
+
+Orden	Sección	Ícono sugerido	Tipo
+1	Datos personales del solicitante	👤	Campos simples + cascada geográfica + superficie total (auto desde mapa)
+2	Linderos del predio	📍	Texto libre
+3	Comercialización y organización social	🤝	Checkboxes múltiples + texto
+4	Infraestructura, servicios y equipos	🏗️	Multiselección dinámica con botón "+"
+5	Condiciones físicas del predio y ambiental	🌄	Multiselección por zonas con botón "+"
+6	Producción agrícola y animal	🌱	Filas dinámicas con autocompletado
+7	Sueños del productor (enfoque prospectivo)	💭	Cuadro de superficie + preguntas abiertas
+8	Mapa / Coordenadas del predio	🗺️	Módulo completo (detallado en Bloque 3)
+9	Observaciones	📝	Texto libre
+2.1.1 — Comportamiento general del formulario
+Secciones colapsables con encabezado que muestra ícono + título + estado (✅ completo / ⚠️ incompleto / ⏳ pendiente).
+
+Barra de progreso superior con el % de campos obligatorios completados en toda la ficha.
+
+Guardado automático cada 5 segundos (AUTOSAVE_SEGUNDOS) y al cambiar de sección: escritura inmediata en IndexedDB.
+
+Recuperación automática al reabrir la app tras cierre inesperado: modal "Se encontró una inspección sin terminar. ¿Desea continuar donde la dejó?" con botones Continuar y Descartar (confirmación doble).
+
+Navegación: botones "Sección anterior" / "Siguiente sección" al pie de cada sección + acceso directo desde un índice lateral plegable.
+
+Salida con cambios sin guardar: modal "Tiene cambios sin guardar. ¿Desea salir de todos modos?".
+
+Campos obligatorios marcados con asterisco rojo (*) y borde rojo si están vacíos al intentar avanzar de sección.
+
+Validación en tiempo real (al perder el foco): email, cédula venezolana, teléfono venezolano, rangos numéricos, longitudes máximas.
+
+Autocompletado activo en todos los campos que lo admiten (ver 2.11).
+
+Búsqueda interna (ícono de lupa en el encabezado) para saltar a cualquier campo por nombre.
+
+Modo claro/oscuro heredado del Bloque 1 (COLORS en config.js).
+
+Encabezado fijo al hacer scroll: logo principal (LOGO_PRINCIPAL, altura 32 px, centrado) + texto "Inspecciones ARQ 3D" + título dinámico de la sección actual.
+
+Pie del formulario: crédito obligatorio completo en cada pantalla de sección:
+Inspecciones ARQ 3D– Desarrollado por Ernesto Daniel Rosa Cobo (Diseñado para la gestión/atención de procesos del INTI)
+
+2.1.2 — Regla de visibilidad del campo estado
+Toda inspección incluye obligatoriamente el campo estado (estado de Venezuela del sujeto) en la Sección 1. Ese valor:
+
+Se persiste en la columna estado de la hoja INSPECCIONES (ver Bloque 1, §1.9.1).
+
+Determina qué estados puede ver el rol tecnico en el panel web (regla de visibilidad por estado, §1.6.5 del Bloque 1).
+
+Se usa para el filtro de búsqueda por cédula.
+
+Nunca se explica al usuario final la lógica de visibilidad por estado (se aplica silenciosamente).
+
+2.2 — SECCIÓN 1: DATOS PERSONALES DEL SOLICITANTE
+2.2.1 — Campos y tipos
+#	Campo	Tipo de control	Obligatorio	Validación / Comportamiento
+1.1	Naturaleza	Lista desplegable	Sí	Opciones exactas: NATURAL, JURÍDICA, RED
+1.2	Tipo de sujeto productivo	Lista desplegable + "Otro" (texto libre)	Sí	Ver catálogo completo en 2.11.1
+1.3	Nombre y apellidos / Razón social	Texto libre	Sí	Máx. 120 caracteres. Si Naturaleza = JURÍDICA, la etiqueta cambia a "Razón social"
+1.4	Fecha de nacimiento	Selector de fecha (dd/mm/aaaa)	No	Si se ingresa, calcula edad automáticamente. Si Naturaleza = JURÍDICA, se oculta
+1.5	Edad	Numérico entero	Calculado	Calculado desde la fecha de nacimiento. Editable si no se ingresó fecha. Rango 0–120
+1.6	Género	Lista: M, F	No	Se oculta si Naturaleza = JURÍDICA
+1.7	Cédula / RIF	Texto con máscara VE	Sí	Máscaras: V-12345678, E-12345678, J-123456789, G-123456789. Validación de longitud y dígitos
+1.8	Teléfonos	Texto con máscara VE	Sí	Formato +58 4XX-XXXXXXX o +58 2XX-XXXXXXX. Permite múltiples separados por ;
+1.9	Correo	Email	Sí	Validación de formato. Autocompletar con correo del técnico solo si el sujeto lo autoriza
+1.10	Dirección de habitación	Textarea	Sí	Máx. 300 caracteres
+1.11	Estado	Lista desplegable	Sí	24 estados + Distrito Capital (ver 2.11.2). Crítico para visibilidad
+1.12	Municipio	Lista dependiente del Estado	Sí	Carga desde catálogo geográfico (2.11.2). Deshabilitado hasta elegir Estado
+1.13	Parroquia	Lista dependiente del Municipio	Sí	Carga desde catálogo geográfico. Deshabilitado hasta elegir Municipio
+1.14	Sector	Texto libre	Sí	Máx. 120 caracteres
+1.15	Comuna / circuito comunal	Texto libre con autocompletado	No	Autocompletado desde catálogo local + texto libre permitido
+1.16	Consejo comunal	Texto libre con autocompletado	No	Autocompletado desde catálogo local + texto libre permitido
+1.17	Consejo campesino	Texto libre con autocompletado	No	Autocompletado desde catálogo local + texto libre permitido
+1.18	Tiempo de ocupación — años	Numérico entero	Sí	0–100
+1.19	Tiempo de ocupación — meses	Numérico entero	Sí	0–11
+1.20	Superficie total del predio (ha)	Numérico con 4 decimales, solo lectura por defecto	Sí (cuando se llega a Sección 7)	AUTO desde mapa (con override manual de respaldo). Ver §2.9.2
+2.2.2 — Lógica de la cascada geográfica
+Al elegir un Estado se filtran automáticamente los Municipios correspondientes (desde catálogo cacheado en IndexedDB).
+
+Al elegir un Municipio se filtran las Parroquias correspondientes.
+
+Al elegir una Parroquia se habilita el campo Sector (texto libre).
+
+Si el usuario cambia de Estado después de haber elegido Municipio/Parroquia, se limpian ambos y se advierte: "Al cambiar el estado se borrarán el municipio y la parroquia seleccionados. ¿Desea continuar?".
+
+Si el catálogo geográfico no tiene el municipio o parroquia (por desactualización), se permite texto libre con advertencia discreta: "Elemento no encontrado en el catálogo. Se guardará como texto libre.".
+
+Offline total: el catálogo geográfico se descarga y cachea en la primera sincronización (ver Bloque 4).
+
+2.2.3 — Lógica condicional según Naturaleza
+Naturaleza = JURÍDICA:
+
+"Nombre y apellidos" → "Razón social".
+
+Se ocultan: Fecha de nacimiento, Edad, Género.
+
+"Cédula / RIF" → "RIF" con máscara J-XXXXXXXXX-X.
+
+Naturaleza = RED:
+
+Campos adicionales condicionales: "Nombre de la red" (texto libre, máx. 200 caracteres) y "Tipo de red" (lista: Comunal, Productiva, Social, Otra).
+
+Se ocultan: Fecha de nacimiento, Edad, Género.
+
+Naturaleza = NATURAL: comportamiento por defecto.
+
+2.2.4 — Campo 1.20: Superficie total del predio (ha) — auto desde mapa
+Esta subsección solo define el comportamiento del campo dentro de la Sección 1. Toda la lógica de auto-cálculo, override y sincronización con el mapa se especifica en §2.9.2.
+
+Tipo: numérico con 4 decimales, solo lectura por defecto.
+
+Origen del valor: suma de hectáreas de todos los lotes trazados en el mapa (Sección 8).
+
+Estado inicial: vacío + texto "Pendiente de trazar el polígono en el mapa".
+
+Badge de origen junto al campo:
+
+🧮 Calculado del mapa (verde) — cuando proviene del mapa.
+
+✏️ Ingresado manualmente (respaldo) (amarillo) — cuando el técnico usó el override.
+
+Enlace pequeño junto al campo: "Editar manualmente (respaldo)" → abre modal de advertencia (ver §2.9.2.4).
+
+El valor final se persiste en la columna seccion1_superficie_predio_ha (formato 4 decimales).
+
+El origen se persiste en la columna seccion1_superficie_origen (CALCULADA_MAPA / MANUAL_RESPALDO).
+
+2.3 — SECCIÓN 2: LINDEROS DEL PREDIO
+2.3.1 — Campos y tipos
+#	Campo	Tipo	Obligatorio	Validación
+2.1	Nombre del predio	Texto libre	Sí	Máx. 150 caracteres
+2.2	Norte	Texto libre	Sí	Máx. 200 caracteres
+2.3	Sur	Texto libre	Sí	Máx. 200 caracteres
+2.4	Este	Texto libre	Sí	Máx. 200 caracteres
+2.5	Oeste	Texto libre	Sí	Máx. 200 caracteres
+2.3.2 — Comportamiento
+Placeholder con ejemplo ("Ej.: Quebrada La Colorada, cerca de alambre, carretera nacional...").
+
+Se permite pegar texto copiado del portapapeles.
+
+Botón opcional "Usar referencia de coordenadas del mapa" que, si el mapa ya tiene un polígono trazado, sugiere como texto base las coordenadas del primer y último vértice del lote principal. No obligatorio.
+
+2.4 — SECCIÓN 3: COMERCIALIZACIÓN Y ORGANIZACIÓN SOCIAL
+2.4.1 — Campos y tipos
+#	Campo	Tipo	Obligatorio	Opciones
+3.1	Organización social	Checkboxes múltiples + "Otro"	No	UBCH, Consejos Comunales, Movimiento Social, Otro (texto, máx. 150)
+3.2	Tipo de tenencia	Radio + "Otro" (texto)	Sí	Carta Agraria, Adjudicación, Garantía de Permanencia, Otro (texto, máx. 150)
+3.3	Fortalezas y necesidades productivas agrícolas	Checkboxes múltiples + "Otro"	No	Asistencia técnica, Conocimiento técnico, Conocimiento familiar, Financiamiento, Otro (texto, máx. 150)
+3.4	Potencialidades del predio (cercanías)	Checkboxes múltiples	No	Mercado, Centro de apoyo a producción, Abastos, Agroindustrias, Mano de obra
+2.4.2 — Reglas de selección
+Checkboxes: 0, 1 o varias opciones.
+
+"Otro" habilita campo de texto adyacente. Si el usuario escribe en el texto sin marcar el checkbox, se marca automáticamente.
+
+Tipo de tenencia (radio): solo una opción. Al elegir "Otro" se habilita el campo de texto obligatorio.
+
+2.5 — SECCIÓN 4: INFRAESTRUCTURA, SERVICIOS Y EQUIPOS (MULTISELECCIÓN DINÁMICA)
+Regla general: cada sub-bloque (4.1, 4.2, 4.3) permite agregar múltiples ítems con un botón "+ Agregar otro". Cada ítem desplegado tiene sus propios campos. Al guardar, todos los ítems de un mismo sub-bloque se serializan en una sola celda de la hoja INSPECCIONES con el formato descrito en 2.12.
+
+2.5.1 — Sub-bloque 4.1: Infraestructuras
+Catálogo: Vivienda, Almacenamiento, Galpón, Corrales, Sistema de agua, Cerca perimetral, Sistema eléctrico, Casa de cultivo, Otro (texto libre).
+
+#	Campo	Tipo	Obligatorio	Notas
+4.1.1	Tipo de infraestructura	Lista	Sí	Del catálogo anterior
+4.1.2	Materiales	Lista	Sí	Bahareque, Bloque, Concreto, Madera, Lámina metálica, Zinc, Mixto, Otro (texto)
+4.1.3	Condición	Lista	Sí	Buena, Regular, Mala
+4.1.4	Servicios	Checkboxes + "Otro"	No	Agua, Luz, Gas, Internet, Cloacas, Otro (texto)
+4.1.5	Existente	Numérico entero	No	Cantidad existente
+4.1.6	Deseado	Numérico entero	No	Cantidad deseada
+4.1.7	Área (m²)	Numérico con 0 decimales	No	Área de la infraestructura
+4.1.8	Propósito	Texto libre	No	Máx. 200 caracteres
+Comportamiento del botón "+ Agregar otro": añade un bloque de 8 campos debajo, con encabezado "Infraestructura #N" y botón de eliminar (🗑️ rojo, con confirmación). Sin límite.
+
+2.5.2 — Sub-bloque 4.2: Métodos de riego
+#	Campo	Tipo	Obligatorio	Notas
+4.2.1	Método de riego	Lista	Sí	Goteo, Aspersión, Gravedad, Canal de infiltración, Otro (texto)
+4.2.2	Condición	Lista	Sí	Buena, Regular, Mala
+4.2.3	Cantidad	Numérico entero	No	Número de sistemas/equipos
+4.2.4	Área (m²)	Numérico 0 decimales	No	Área regada
+Botón "+ Agregar otro método de riego".
+
+2.5.3 — Sub-bloque 4.3: Maquinaria y equipos
+#	Campo	Tipo	Obligatorio	Notas
+4.3.1	Tipo de maquinaria/equipo	Lista	Sí	Tractor, Implementos agrícolas, Desmalezadora, Motocultor, Bomba de agua, Otro (texto)
+4.3.2	Condición	Lista	Sí	Buena, Regular, Mala
+4.3.3	Cantidad	Numérico entero	No	Número de unidades
+4.3.4	Área (m²)	Numérico 0 decimales	No	Área asociada (si aplica)
+Botón "+ Agregar otra maquinaria/equipo".
+
+2.5.4 — Serialización de la Sección 4
+Ver formato exacto en §2.12.1.
+
+2.6 — SECCIÓN 5: CONDICIONES FÍSICAS DEL PREDIO Y AMBIENTAL (MULTISELECCIÓN POR ZONAS)
+Regla clave: todos los campos de esta sección admiten múltiples valores simultáneos, porque un predio extenso puede contener varios tipos de relieve, pendiente, vegetación, etc.
+
+2.6.1 — Relieve
+Checkboxes múltiples: Plano, Llanura, Ondulado, Montañoso.
+
+0, 1 o varios.
+
+Sin campo de área asociado.
+
+2.6.2 — Pendiente
+Checkboxes múltiples: 0%-3%, 3%-8%, 8%-20%, 20%-45%, Más 45%.
+
+0, 1 o varios.
+
+2.6.3 — Vialidad o caminera (dinámica con "+")
+#	Campo	Tipo	Obligatorio	Notas
+5.3.1	Ubicación	Lista	Sí	Externa, Interna
+5.3.2	Condición	Lista	Sí	Regular, Buena, Mala
+5.3.3	Tipo de vialidad	Lista	Sí	Asfalto, Cemento, Granzón, Tierra, Otro (texto)
+5.3.4	Cantidad	Numérico entero	No	Longitud o número de tramos
+5.3.5	Unidad de cantidad	Lista	No	Metros, Kilómetros, Tramos
+Botón "+ Agregar otra vialidad".
+
+2.6.4 — Cuerpos de agua (dinámica con "+")
+#	Campo	Tipo	Obligatorio	Notas
+5.4.1	Tipo de cuerpo de agua	Lista	Sí	Río, Quebrada, Manantial, Laguna Natural, Laguna Artificial, Aljibe, Pozo, Otro (texto)
+5.4.2	Condición	Lista	Sí	Intermitente, Perenne
+5.4.3	Cantidad	Numérico entero	No	Número de cuerpos
+5.4.4	Ubicación	Lista	No	Dentro del predio, Cerca del predio
+Botón "+ Agregar otro cuerpo de agua".
+
+2.6.5 — Clasificación de vegetación y su altura (LTDA, dinámica con "+")
+#	Campo	Tipo	Obligatorio	Notas
+5.5.1	Altura	Lista	Sí	Alta, Media, Baja
+5.5.2	Clase de vegetación	Lista	Sí	Herbácea, Arbustiva, Bosque, Plantación forestal, Matorral, Otro (texto)
+5.5.3	Área aproximada (ha)	Numérico con 4 decimales	No	Superficie ocupada por esa vegetación
+Botón "+ Agregar otra clasificación de vegetación".
+
+2.6.6 — Clase de suelo (CORREGIDO — MULTISELECCIÓN POR ZONAS)
+2.6.6.1 — Campo y comportamiento
+#	Campo	Tipo de control	Obligatorio	Notas
+5.6.1	Clase de suelo (LTDA)	Checkboxes múltiples	Sí (al menos 1)	Permite seleccionar varias clases simultáneamente
+Opciones exactas (checkboxes, no lista de selección única):
+
+Clase I
+
+Clase II
+
+Clase III
+
+Clase IV
+
+Clase V
+
+Clase VI
+
+Clase VII
+
+Clase VIII
+
+No determinada
+
+2.6.6.2 — Justificación
+En predios grandes (cientos de hectáreas) es habitual encontrar más de un tipo de suelo dependiendo del sector o ubicación dentro del mismo predio. Por eso la clase de suelo debe tratarse como multiselección por zonas, igual que relieve, pendiente y vegetación.
+
+2.6.6.3 — Sub-campos por cada clase seleccionada (opcionales, recomendados)
+Al marcar una o varias clases se despliega opcionalmente un panel por cada clase con:
+
+Sub-campo	Tipo	Obligatorio	Notas
+Área aproximada (ha) de esa clase	Numérico con 4 decimales	No	Superficie ocupada por esa clase de suelo
+Sector / ubicación	Texto libre	No	Ej.: "Lote norte", "Zona baja junto al río", "Loma del este". Máx. 150 caracteres
+Observación	Texto libre	No	Máx. 200 caracteres
+Regla de UX: los sub-campos son opcionales. El usuario puede marcar las clases sin detallar áreas ni sectores y el sistema lo acepta. Si los llena, enriquecen la ficha impresa y los informes futuros.
+
+2.6.6.4 — Validación
+Al menos una clase debe estar marcada (obligatorio).
+
+Si el usuario marca varias clases y les asigna área en ha, la suma de esas áreas se muestra como referencia discreta (no bloquea, solo informa).
+
+Si la suma supera la superficie total del predio (calculada desde el mapa — ver §2.9.2), se muestra una advertencia amarilla no bloqueante: "La suma de áreas de clases de suelo supera la superficie total del predio. Revise los valores."
+
+2.6.6.5 — Serialización en Google Sheets
+Columna seccion5_clase_suelo — se serializa igual que vegetación:
+
+text
+Clase III:Area_ha=12.5000|Sector=Lote norte|Observacion=Suelo franco arcilloso;Clase VI:Area_ha=3.2500|Sector=Zona baja junto al río|Observacion=Con pedregosidad
+Reglas:
+
+Cada clase se separa con ;.
+
+Los campos de cada clase se separan con | y el formato es clave=valor.
+
+Si el usuario solo marca la clase sin sub-campos, se serializa como: Clase III;Clase VI.
+
+Si marca "No determinada", esta se guarda como valor único (sin sub-campos).
+
+Se respeta el escape con \ para ;, |, , y = (ver §2.12.6).
+
+2.6.6.6 — Renderizado en ficha impresa (referencia para Bloque 5)
+En la ficha impresa se muestra como tabla:
+
+Clase de suelo (LTDA)	Área (ha)	Sector / Ubicación	Observación
+Clase III	12.5000	Lote norte	Suelo franco arcilloso
+Clase VI	3.2500	Zona baja junto al río	Con pedregosidad
+2.6.7 — Serialización de la Sección 5
+Ver formato exacto en §2.12.2.
+
+2.7 — SECCIÓN 6: PRODUCCIÓN AGRÍCOLA Y ANIMAL
+2.7.1 — Manejo del cultivo (selección MÚLTIPLE, no radio)
+#	Campo	Tipo	Obligatorio	Opciones
+6.1.1	Técnica	Checkboxes múltiples	Sí (al menos 1)	Convencional, Orgánico, Mixto
+6.1.2	Sistema	Checkboxes múltiples	Sí (al menos 1)	Extensivo, Intensivo, Semi-intensivo
+2.7.2 — Producción agrícola vegetal (filas dinámicas con "+")
+#	Campo	Tipo	Obligatorio	Notas
+6.2.1	Rubro	Autocompletado con texto libre	Sí	Catálogo §2.11.3 (sin terminaciones (F)/(M)/(MC)/(CC)). Si no existe, texto libre con flag es_libre = SI
+6.2.2	Existente — Cantidad	Numérico entero	No	Unidades de plantas/árboles
+6.2.3	Existente — Superficie (ha)	Numérico con 4 decimales	No	Superficie sembrada actual
+6.2.4	Existente — Porcentaje (%)	Numérico con 2 decimales	No	Autocalculado si hay ha y total definido
+6.2.5	Deseado — Cantidad	Numérico entero	No	Unidades deseadas
+6.2.6	Deseado — Superficie (ha)	Numérico con 4 decimales	No	Superficie deseada
+6.2.7	Deseado — Porcentaje (%)	Numérico con 2 decimales	No	% deseado
+6.2.8	Tipo de manejo del rubro	Checkboxes múltiples	No	Convencional, Orgánico, Mixto
+6.2.9	Observación del rubro	Texto libre	No	Máx. 200 caracteres
+Cálculo automático:
+
+La suma de todas las superficies existentes en ha de los rubros alimenta automáticamente el campo "Área Aprovechable con Producción (ha)" de la Sección 7.
+
+La suma de porcentajes no debe exceder 100 % (validación en 2.13).
+
+Botón "+ Agregar otro rubro vegetal".
+
+2.7.3 — Producción animal / pastos (filas dinámicas con "+")
+#	Campo	Tipo	Obligatorio	Notas
+6.3.1	Categoría	Lista con autocompletado	Sí	Catálogo §2.11.4
+6.3.2	Propósito	Lista dependiente de la categoría	Sí	Filtrado desde propositos_permitidos
+6.3.3	Existente — Cantidad	Numérico entero	No	Número de animales/semovientes
+6.3.4	Deseado — Cantidad	Numérico entero	No	Número deseado
+6.3.5	Superficie asociada (ha)	Numérico con 4 decimales	No	Solo si es pasto o si el propósito lo requiere
+6.3.6	Observación	Texto libre	No	Máx. 200 caracteres
+Cálculo automático: la suma de superficies en ha de los pastos alimenta el campo "Área Aprovechable con Producción (ha)" de la Sección 7.
+
+Botón "+ Agregar otro rubro animal / pasto".
+
+2.7.4 — Serialización de la Sección 6
+Ver formato exacto en §2.12.3 y §2.12.4.
+
+2.8 — SECCIÓN 7: SUEÑOS DEL PRODUCTOR (ENFOQUE PROSPECTIVO)
+2.8.1 — Cuadro de superficie (control estricto del 100 %) — CORREGIDO
+Cambio clave: la superficie total del predio ya no se ingresa aquí. Se toma de la Sección 1.20 (calculada del mapa con override de respaldo, ver §2.2.4 y §2.9.2). Este cuadro solo calcula la distribución de esa superficie.
+
+Dato de referencia obligatorio en la parte superior del cuadro (solo lectura):
+
+Superficie total del predio (ha): valor tomado de la Sección 1.20, con el badge de origen (🧮 Calculado del mapa / ✏️ Ingresado manualmente (respaldo)).
+
+Si el campo 1.20 está vacío (no se ha trazado el polígono), el cuadro no permite calcular y muestra:
+
+"Debe trazar el polígono en el mapa (Sección 8) para calcular las superficies del predio." + botón "Ir al mapa" que salta a la Sección 8.
+
+Cuadro de superficie (formato ha con 4 decimales):
+
+Concepto	Superficie (ha)	% del total	Origen del cálculo
+Con producción	Auto (4 decimales)	Auto (2 decimales)	Suma de superficies de rubros vegetales + pastos (Sección 6)
+Sin producción	Auto (4 decimales)	Auto	Total del predio (1.20) − Con producción − No aprovechable − Reserva
+Subtotal Aprovechable	Auto (4 decimales)	Auto	Con producción + Sin producción
+No aprovechable	Manual (4 decimales) o Manual (%)	Auto	Ver 2.8.2
+Reserva según ley	Auto (4 decimales)	Auto	% legal × Total del predio (1.20). Parámetro configurable en config.js; por defecto 10 % (ver DECISIONES.md)
+TOTAL	Auto (4 decimales)	Auto	Subtotal + No aprovechable + Reserva. Debe ser ≤ 100 %
+2.8.2 — Lógica bidireccional del "Área No Aprovechable"
+El usuario puede ingresar el valor en hectáreas o en porcentaje.
+
+Si ingresa hectáreas, el sistema calcula automáticamente el % (ha / Total × 100).
+
+Si ingresa porcentaje, el sistema calcula automáticamente las hectáreas (% × Total / 100).
+
+Ambos campos se mantienen sincronizados en tiempo real.
+
+Nunca se recalcula el "Total del predio" (1.20) a partir de este campo.
+
+2.8.3 — Bloqueo matemático estricto
+Si TOTAL > 100 % o TOTAL (ha) > Superficie total del predio (ha) (Sección 1.20), se muestra alerta roja bloqueante:
+
+⚠️ "La suma total de superficies supera el 100 % del predio. Ajuste los valores antes de continuar."
+
+El botón "Siguiente sección" se deshabilita hasta que la suma sea ≤ 100 %.
+
+Indicador verde (✅) si la suma es exactamente 100 %; amarillo (⚠️) si es menor pero válida.
+
+Si la Sección 1.20 está vacía, se aplica la redirección al mapa descrita en 2.8.1.
+
+2.8.4 — Preguntas abiertas finales
+#	Pregunta	Tipo	Obligatorio	Notas
+7.1	¿Cómo visualiza su unidad productiva en 5 años?	Textarea	Sí	Máx. 800 caracteres
+7.2	¿Qué rubro desea consolidar como principal?	Autocompletado + texto libre	No	Catálogo 2.11.3
+7.3	¿Qué animal desea incorporar a la producción?	Autocompletado + texto libre	No	Catálogo 2.11.4
+7.4	¿Desea transformar o procesar su producción?	Radio Sí / No	Sí	Si elige Sí → textarea "Describa brevemente" (máx. 300 caracteres)
+7.5	Modalidad de trabajo intensivo deseada	Checkboxes múltiples + "Otro"	No	Conuquera, Campesina, Cacaotera, Cafetalera, Otro (texto)
+7.6	¿Cuántos empleos espera generar?	Numérico entero	No	0–9999
+7.7	Describa las tres principales limitaciones	Textarea	No	Máx. 500 caracteres. Placeholder: 1)...\n2)...\n3)...
+2.9 — SECCIÓN 8: MAPA / COORDENADAS DEL PREDIO
+Nota: toda la lógica técnica del mapa (Leaflet, dibujo, GPS, cámara forense, CSV ATANCHA) se desarrolla en el Bloque 3. En este Bloque 2 solo se define cómo se inserta dentro del formulario y qué datos aporta a las demás secciones.
+
+2.9.1 — Activación
+Al llegar a la Sección 8, el usuario ve un panel resumen con:
+
+Botón grande "Abrir mapa y trazar polígonos".
+
+Si ya hay lotes trazados, lista de lotes con sus m² y ha + botones "Editar polígono" / "Eliminar lote" / "+ Agregar otro lote".
+
+Al pulsar "Abrir mapa", se conmuta a pantalla completa al módulo de mapa (ver Bloque 3).
+
+2.9.2 — Superficie total del predio (CORREGIDO — AUTOMÁTICA DESDE COORDENADAS)
+2.9.2.1 — Regla fundamental
+La superficie total del predio (ha) NO se ingresa manualmente como fuente primaria. Se calcula automáticamente a partir de la suma de superficies de todos los polígonos trazados en el mapa. El ingreso manual queda solo como valor de respaldo para pruebas o emergencias y nunca prevalece sobre el valor calculado desde coordenadas.
+
+2.9.2.2 — Ubicación del campo en el formulario
+El campo "Superficie total del predio (ha)" se ubica en la Sección 1 — Datos personales del solicitante, como campo 1.20, inmediatamente después de los campos de ocupación (1.18 y 1.19), para que el técnico lo vea desde el principio del formulario.
+
+2.9.2.3 — Comportamiento del campo "Superficie total del predio (ha)"
+Propiedad	Valor
+Tipo de control	Numérico con 4 decimales, solo lectura por defecto
+Origen del valor	Suma de ha de todos los lotes trazados en el mapa (Sección 8)
+Estado inicial	Vacío + mensaje "Pendiente de trazar el polígono en el mapa"
+Al trazar/editar lotes en el mapa	Se autocompleta en tiempo real con la suma actualizada
+Editable manualmente	Solo con override explícito (ver 2.9.2.4)
+Indicador visual	Badge discreto: 🧮 Calculado del mapa (verde) o ✏️ Ingresado manualmente (respaldo) (amarillo)
+Validación	≥ 0, máx. 4 decimales
+2.9.2.4 — Override manual (solo para pruebas o emergencias)
+Para no bloquear casos excepcionales (ej. falla de GPS que impide trazar el polígono), se permite override manual con reglas estrictas:
+
+Junto al campo hay un enlace pequeño "Editar manualmente (respaldo)" (texto gris subrayado).
+
+Al pulsarlo se abre un modal de advertencia:
+
+⚠️ "La superficie del predio debe calcularse automáticamente desde las coordenadas del mapa. El ingreso manual es solo para casos excepcionales y debe usarse con precaución. ¿Desea continuar con el ingreso manual?"
+
+Botón "Cancelar" (primario, verde) · Botón "Sí, ingresar manualmente" (secundario, rojo).
+
+Si confirma, el campo se vuelve editable y aparece el badge amarillo ✏️ Ingresado manualmente (respaldo).
+
+Se registra en la columna seccion1_superficie_origen el valor CALCULADA_MAPA o MANUAL_RESPALDO.
+
+Si más adelante el técnico traza o corrige el polígono en el mapa, el valor calculado sobreescribe automáticamente el manual previa confirmación:
+
+"El mapa ahora tiene un área calculada de X ha. ¿Desea reemplazar el valor manual anterior (Y ha)?" → "Sí, reemplazar" / "Conservar manual".
+
+2.9.2.5 — Coherencia con la Sección 7
+El campo "Superficie total del predio (ha)" se elimina como campo independiente de la Sección 7.
+
+La Sección 7 muestra el valor de la Sección 1.20 como dato de referencia de solo lectura en la parte superior del cuadro, con su badge de origen.
+
+Todos los cálculos de la Sección 7 (porcentajes, reserva legal, subtotal aprovechable, etc.) usan ese valor como Total del predio.
+
+Si el campo 1.20 aún está vacío, la Sección 7 no permite calcular y muestra:
+
+"Debe trazar el polígono en el mapa (Sección 8) para calcular las superficies del predio." + botón "Ir al mapa".
+
+2.9.2.6 — Orden de llenado recomendado (UX)
+Secciones 1 → 7 (llenado normal).
+
+Sección 8 (Mapa) — obligatorio antes de la validación final de la Sección 7.
+
+Al intentar avanzar de la Sección 7 sin haber trazado el polígono, el sistema muestra modal:
+
+"Para calcular las superficies del predio necesita trazar el polígono en el mapa. ¿Desea ir ahora al mapa?"
+
+Botón "Ir al mapa" (primario).
+
+Botón "Ingresar superficie manualmente como respaldo" (secundario, rojo).
+
+Botón "Cancelar" (texto).
+
+2.9.2.7 — Nueva columna en la hoja INSPECCIONES
+Se añade la columna seccion1_superficie_origen (ver §2.12.7) para distinguir si el valor provino del mapa o de override manual. Valores: CALCULADA_MAPA / MANUAL_RESPALDO.
+
+2.9.2.8 — Columna existente que se mantiene
+La columna seccion1_superficie_predio_ha guarda el valor final usado (calculado o manual). Formato: 4 decimales.
+
+2.9.3 — Datos que aporta la Sección 8 al formulario
+Superficie total del predio (ha): suma de ha de todos los lotes trazados → alimenta la columna seccion1_superficie_predio_ha y el campo 1.20 (ver §2.9.2).
+
+Cantidad de lotes: se muestra en el resumen.
+
+Coordenadas UTM del centro del predio: se usan en la ficha impresa como referencia.
+
+Geometría GeoJSON: se guarda en la columna geometria_geojson (ver Bloque 1, §1.9.1).
+
+Nota: el antiguo botón "Usar área del mapa" en la Sección 7 queda eliminado. La sincronización ahora es automática (ver §2.9.2.4, punto 6).
+
+2.10 — SECCIÓN 9: OBSERVACIONES (después del mapa)
+2.10.1 — Campo y comportamiento
+#	Campo	Tipo	Obligatorio	Notas
+9.1	Observaciones	Textarea amplio	No	Máx. recomendado 1500 caracteres (MAX_CARACTERES_OBSERVACIONES en config.js). Contador visible X / 1500 en la esquina inferior derecha
+2.10.2 — Propósito
+Campo de texto libre destinado a destacar:
+
+Problemáticas detectadas en la inspección.
+
+Situaciones irregulares.
+
+Aclaraciones que no caben en los campos estructurados de la ficha SPAP.
+
+2.10.3 — Placeholder sugerido
+"Describa aquí cualquier problemática, situación irregular o aclaración relevante que no haya podido registrarse en los campos estructurados de la ficha..."
+
+2.10.4 — Persistencia
+Se guarda en la columna observaciones de la hoja INSPECCIONES (ver Bloque 1, §1.9.1).
+
+Viaja dentro del mismo payload de la inspección en la cola de sincronización.
+
+Se renderiza íntegro en la ficha técnica imprimible (ver Bloque 5).
+
+2.11 — CATÁLOGOS Y AUTOCOMPLETADO
+2.11.1 — Tipos de sujeto productivo (Sección 1)
+Opciones exactas: AGRICULTOR, AGROURBANO, ARTESANO, CACAOTERO, CAFETALERO, CAMPESINO, CAÑICULTOR, CAPRICULTOR, CIENTÍFICO E INNOVADOR, CLAP, COMERCIANTE, COMUNERO, CONUQUERO, EMPRENDEDOR, ESTUDIANTES, INDÍGENA, JUVENTUD, MILICIANO, MUJER, PESCADOR, Otro (texto libre).
+
+2.11.2 — Catálogo geográfico de Venezuela (Sección 1)
+Estructura JSON: [{estado, municipios: [{municipio, parroquias: [...]}]}].
+
+24 estados + Distrito Capital (25 entradas de primer nivel).
+
+Se descarga desde la hoja CATALOGOS (clave geografia_venezuela) en la primera sincronización.
+
+Se cachea en IndexedDB para uso offline.
+
+Si no está disponible offline y el usuario intenta abrir la cascada: "El catálogo geográfico no está disponible sin conexión. Descárguelo desde la pantalla de Pendientes cuando tenga conexión.".
+
+2.11.3 — Catálogo de rubros vegetales (Sección 6.2)
+Rubros sin terminaciones (F), (M), (MC), (CC).
+
+Catálogo completo (limpio) precargado desde CATALOGOS (clave rubros_vegetales).
+
+Autocompletado predictivo: filtro parcial case-insensitive y sin acentos en tiempo real.
+
+Texto libre permitido: si el rubro no existe, se guarda con flag es_libre = SI.
+
+Placeholder: "Escriba para buscar un rubro o agréguelo como nuevo...".
+
+2.11.4 — Catálogo de producción animal / pastos (Sección 6.3)
+Estructura por categoría con propósitos permitidos (idéntico al JSON del Bloque 1):
+
+json
+[
+  {"categoria": "Apicultura", "propositos_permitidos": ["Miel", "Polen", "Núcleos", "General"]},
+  {"categoria": "Avicultura codornices", "propositos_permitidos": ["Huevos", "Carne", "Genética"]},
+  {"categoria": "Avicultura gallina ponedora", "propositos_permitidos": ["Huevos comerciales", "Cría"]},
+  {"categoria": "Avicultura pollo engorde", "propositos_permitidos": ["Carne"]},
+  {"categoria": "Caprino", "propositos_permitidos": ["Carne", "Leche", "Doble propósito", "Cría"]},
+  {"categoria": "Cunicultura", "propositos_permitidos": ["Carne", "Cría", "Mascotas / Genética"]},
+  {"categoria": "Lombricultura", "propositos_permitidos": ["Humus", "Lixiviado", "Proteína"]},
+  {"categoria": "Ovinos", "propositos_permitidos": ["Carne", "Lana / Piel", "Cría"]},
+  {"categoria": "Piscicultura laguna", "propositos_permitidos": ["Engorde comercial", "Consumo local"]},
+  {"categoria": "Piscicultura tanque", "propositos_permitidos": ["Engorde intensivo", "Comercialización"]},
+  {"categoria": "Porcinos cría", "propositos_permitidos": ["Lechones", "Pie de cría"]},
+  {"categoria": "Porcinos engorde", "propositos_permitidos": ["Carne / Comercial"]},
+  {"categoria": "Bovinos", "propositos_permitidos": ["Leche", "Carne", "Doble propósito", "Cría", "Levante"]},
+  {"categoria": "Búfalos", "propositos_permitidos": ["Leche", "Carne", "Doble propósito"]},
+  {"categoria": "Mautes", "propositos_permitidos": ["Levante", "Engorde"]},
+  {"categoria": "Novillos", "propositos_permitidos": ["Engorde", "Faena"]}
+]
+Autocompletado predictivo igual que rubros vegetales.
+
+Al elegir categoría, el campo Propósito se filtra automáticamente (solo los permitidos).
+
+Texto libre permitido con flag es_libre = SI (categoría y propósito libres).
+
+2.11.5 — Catálogos auxiliares
+Clave en CATALOGOS	Uso
+materiales_infraestructura	Sección 4.1
+condiciones	Sección 4
+tipos_vialidad	Sección 5.3
+cuerpos_agua	Sección 5.4
+clases_vegetacion	Sección 5.5
+clases_suelo	Sección 5.6 (Clases I–VIII LTDA)
+relieves	Sección 5.1
+pendientes	Sección 5.2
+modalidades_trabajo	Sección 7.5
+infraestructuras	Sección 4.1
+metodos_riego	Sección 4.2
+maquinaria_equipos	Sección 4.3
+2.11.6 — Regla general de autocompletado
+Todos los campos con catálogo admiten texto libre.
+
+Coincidencia case-insensitive y sin acentos (normalización Unicode NFD).
+
+Máximo 10 sugerencias en el dropdown.
+
+El primer resultado está preseleccionado para selección con Enter.
+
+Se documentan en DECISIONES.md los catálogos que no admiten texto libre. Nota: clases_suelo es ahora multiselección cerrada por checkboxes (no admite texto libre) — ver §2.6.6.
+
+2.12 — SERIALIZACIÓN DE DATOS MULTIVALOR PARA GOOGLE SHEETS
+Regla arquitectónica crítica: cada subsección multivalor se guarda en UNA sola celda con formato serializado con delimitadores. La PWA y el panel web deben parsear (deserializar) ese texto para mostrar tablas limpias al usuario y al imprimir.
+
+2.12.1 — Serialización de la Sección 4
+Infraestructuras (seccion4_infraestructuras):
+
+text
+Vivienda:Materiales=Bloque|Condicion=Buena|Servicios=Agua,Luz|Existente=1|Deseado=2|Area_m2=120|Proposito=Vivienda familiar;Almacenamiento:Materiales=Zinc|Condicion=Regular|Servicios=Luz|Existente=1|Deseado=1|Area_m2=60|Proposito=Depósito de granos
+Reglas: cada ítem separado con ;; campos con | en formato clave=valor; valores múltiples (Servicios) separados con ,; escape con \ para ;, |, ,, =; se omiten los campos vacíos.
+
+Métodos de riego (seccion4_riegos):
+
+text
+Goteo:Condicion=Buena|Cantidad=2|Area_m2=500;Aspersión:Condicion=Regular|Cantidad=1|Area_m2=300
+Maquinaria (seccion4_maquinaria):
+
+text
+Tractor:Condicion=Buena|Cantidad=1|Area_m2=0;Desmalezadora:Condicion=Regular|Cantidad=2|Area_m2=0
+2.12.2 — Serialización de la Sección 5
+Relieve (seccion5_relieve): Plano,Ondulado.
+
+Pendiente (seccion5_pendiente): 0%-3%,8%-20%.
+
+Vialidad (seccion5_vialidad):
+
+text
+Externa:Condicion=Buena|Tipo=Asfalto|Cantidad=2|Unidad=Kilómetros;Interna:Condicion=Regular|Tipo=Tierra|Cantidad=1500|Unidad=Metros
+Cuerpos de agua (seccion5_cuerpos_agua):
+
+text
+Río:Condicion=Perenne|Cantidad=1|Ubicacion=Dentro del predio;Quebrada:Condicion=Intermitente|Cantidad=2|Ubicacion=Cerca del predio
+Vegetación (seccion5_vegetacion):
+
+text
+Alta:Bosque|Area_ha=12.5000;Media:Arbustiva|Area_ha=3.2500
+Clase de suelo (seccion5_clase_suelo) — CORREGIDO (multiselección con sub-campos):
+
+text
+Clase III:Area_ha=12.5000|Sector=Lote norte|Observacion=Suelo franco arcilloso;Clase VI:Area_ha=3.2500|Sector=Zona baja junto al río|Observacion=Con pedregosidad
+Reglas:
+
+Cada clase separada con ;.
+
+Campos de cada clase con | en formato clave=valor.
+
+Si solo se marca la clase sin sub-campos: Clase III;Clase VI.
+
+Si se marca "No determinada": valor único (sin sub-campos).
+
+Escape con \ para ;, |, ,, = (ver §2.12.6).
+
+2.12.3 — Serialización de la Sección 6.1 (Manejo del cultivo)
+Técnica (seccion6_tecnica): Convencional,Orgánico.
+
+Sistema (seccion6_sistema): Intensivo (o múltiple separado por ,).
+
+2.12.4 — Serialización de la Sección 6.2 (Rubros vegetales)
+seccion6_rubros_vegetales:
+
+text
+Cambur:Existente_Cantidad=500|Existente_Ha=1.2500|Existente_Porcentaje=2.50|Deseado_Cantidad=1000|Deseado_Ha=2.5000|Deseado_Porcentaje=5.00|Manejo=Orgánico|Observacion=Sin observaciones;Maíz amarillo:Existente_Cantidad=0|Existente_Ha=3.0000|Existente_Porcentaje=6.00|Deseado_Cantidad=0|Deseado_Ha=3.0000|Deseado_Porcentaje=6.00|Manejo=Convencional
+Si un rubro es libre: Cambur local:es_libre=SI|....
+
+2.12.5 — Serialización de la Sección 6.3 (Producción animal)
+seccion6_produccion_animal:
+
+text
+Bovinos:Proposito=Leche|Existente_Cantidad=15|Deseado_Cantidad=20|Superficie_Ha=10.0000;Porcinos engorde:Proposito=Carne / Comercial|Existente_Cantidad=8|Deseado_Cantidad=15|Superficie_Ha=0.5000
+Si es libre: Conejos:es_libre=SI|Proposito=Carne|....
+
+2.12.6 — Reglas de escape
+\ escapa a ;, |, , y =.
+
+Se documenta el formato exacto en ESQUEMA_DATOS.md.
+
+Se incluyen funciones utilitarias serializar(items, schema) y deserializar(texto, schema) con tests unitarios mínimos documentados en DECISIONES.md.
+
+2.12.7 — NUEVA SUBSECCIÓN: Columnas adicionales derivadas de las correcciones 2.6.6 y 2.9.2
+Se añaden a la tabla de columnas de la hoja INSPECCIONES_ARQ3D_BD (pestaña INSPECCIONES), complementando §1.9.1 del Bloque 1:
+
+Columna	Tipo	Descripción
+seccion1_superficie_predio_ha	Numérico (4 decimales)	Superficie total del predio en ha (calculada del mapa o manual de respaldo)
+seccion1_superficie_origen	Texto	CALCULADA_MAPA o MANUAL_RESPALDO
+seccion5_clase_suelo	Texto serializado	Clases de suelo múltiples con sub-campos (ver §2.6.6.5 y §2.12.2)
+2.13 — VALIDACIONES TRANSVERSALES
+2.13.1 — Reglas generales
+Campos obligatorios bloquean el avance a la siguiente sección si están vacíos.
+
+Validación en tiempo real al perder el foco (blur) y al intentar avanzar.
+
+Mensajes de error claros, en español venezolano, junto al campo afectado (texto rojo, 14 px).
+
+Nunca se borra lo ingresado por un error de validación (solo se marca en rojo).
+
+Autoformato en campos sensibles: cédula, RIF, teléfono, fechas.
+
+Longitudes máximas visibles con contador (X / máx) en campos de texto largos.
+
+Números: aceptar tanto punto como coma decimal en la entrada; normalizar internamente a punto.
+
+2.13.2 — Validaciones específicas
+Cédula/RIF: formato venezolano; dígito verificador no obligatorio (algunos RIF antiguos no lo tienen).
+
+Teléfono: al menos 10 dígitos, código de operadora válido.
+
+Email: formato RFC 5322 simplificado.
+
+Hectáreas: ≥ 0, máx. 4 decimales.
+
+Porcentajes: 0 ≤ x ≤ 100, máx. 2 decimales.
+
+Cantidades: enteros ≥ 0.
+
+Fechas: formato dd/mm/aaaa; no se permiten fechas futuras en "Fecha de nacimiento".
+
+Edad: 0–120; si se ingresó fecha de nacimiento se autocalcula y se bloquea la edición manual.
+
+Tiempo de ocupación: años 0–100, meses 0–11.
+
+Suma de porcentajes de rubros: ≤ 100 %.
+
+Suma de superficies de Sección 7: ≤ 100 % del total del predio (Sección 1.20).
+
+Superficie total del predio (1.20): ≥ 0, máx. 4 decimales. Si es manual (override), requiere que se haya aceptado el modal de advertencia.
+
+Clase de suelo (5.6.1): al menos una clase marcada. Si hay áreas asignadas, la suma se muestra como referencia y se advierte (no bloquea) si supera la superficie total del predio (1.20).
+
+2.14 — ACCESIBILIDAD Y USABILIDAD
+Tamaño mínimo de fuente: 16 px en campos de formulario.
+
+Botones táctiles: ≥ 48 px de altura.
+
+Contraste: nivel AA (WCAG 2.1) en todos los textos.
+
+Teclado: navegación completa con Tab, Shift+Tab y Enter.
+
+Etiquetas: cada campo con <label> asociado con for/id.
+
+Autocompletado del navegador: deshabilitado en campos sensibles (cédula, teléfono, email).
+
+Modo offline: todos los catálogos se cachean; el formulario funciona íntegro sin conexión.
+
+Indicador de guardado: badge discreto en la parte superior ("Guardado hace X segundos" / "Guardando...").
+
+2.15 — CRITERIOS DE ACEPTACIÓN DEL BLOQUE 2 (ACTUALIZADOS)
+Al finalizar el Bloque 2, el sistema debe cumplir todos estos puntos:
+
+✅ El formulario se llama Ficha de Caracterización del Sujeto Inspeccionado (SPAP), nunca FINPSP-HAEPA.
+
+✅ La app se llama Inspecciones ARQ 3D en todos los encabezados.
+
+✅ El crédito obligatorio Inspecciones ARQ 3D– Desarrollado por Ernesto Daniel Rosa Cobo (Diseñado para la gestión/atención de procesos del INTI) aparece en el pie de cada pantalla del formulario.
+
+✅ No aparece "INTI" en ningún encabezado, título ni mensaje de la interfaz (solo en el crédito y referencias al SPAP).
+
+✅ Existen las 9 secciones en el orden especificado (1 a 7 + Mapa + Observaciones).
+
+✅ El campo estado es obligatorio en la Sección 1 y se persiste en la columna estado.
+
+✅ Naturaleza incluye las 3 opciones: NATURAL, JURÍDICA, RED.
+
+✅ Tiempo de ocupación (años + meses) es obligatorio.
+
+✅ (CORREGIDO) Clase de suelo es multiselección por zonas (checkboxes) con opción de sub-campos (área en ha a 4 decimales, sector, observación). Se serializa en una sola celda seccion5_clase_suelo con formato Clase III:Area_ha=...|Sector=...|Observacion=...;Clase VI:....
+
+✅ Técnica y Sistema son checkboxes múltiples (no radio).
+
+✅ El Área No Aprovechable admite ingreso en ha o en % con conversión automática.
+
+✅ Existe el campo observaciones (máx. 1500 caracteres) después de la Sección 8 (mapa).
+
+✅ Hectáreas con 4 decimales, m² con 0 decimales.
+
+✅ Todos los campos multivalor se serializan en una sola celda con el formato de §2.12.
+
+✅ Las funciones serializar y deserializar están implementadas y documentadas en DECISIONES.md / ESQUEMA_DATOS.md.
+
+✅ El autocompletado predictivo funciona en rubros vegetales, producción animal, materiales, condiciones y demás catálogos.
+
+✅ Los catálogos geográficos (Estado → Municipio → Parroquia) funcionan offline desde IndexedDB.
+
+✅ El bloqueo matemático del 100 % en la Sección 7 funciona y muestra la alerta roja.
+
+✅ (CORREGIDO) La superficie total del predio (ha) se calcula automáticamente desde la suma de lotes del mapa. El campo está en la Sección 1.20 (inicio del formulario), es solo lectura por defecto, y el ingreso manual existe solo como override de respaldo con advertencia, registro de origen (CALCULADA_MAPA / MANUAL_RESPALDO) y sobreescritura automática si se corrige el mapa.
+19bis. ✅ (NUEVO) La Sección 7 no tiene campo independiente de superficie total: usa el valor de la Sección 1.20 y bloquea el cálculo si el polígono aún no se ha trazado, mostrando el modal de redirección al mapa.
+
+✅ El guardado automático cada 5 segundos y la recuperación al reabrir funcionan correctamente.
+
+✅ El formulario es accesible (contraste AA, tamaños mínimos, navegación con teclado).
+
+✅ Los catálogos completos se cargan desde la hoja CATALOGOS (claves definidas en §2.11.5) y se cachean en IndexedDB.
+
+✅ No se captura firma digital en ninguna sección.
+
+✅ DECISIONES.md documenta cualquier decisión no cubierta (por ejemplo, el % legal de reserva por defecto, catálogos cerrados como clases_suelo multiselección, longitud máxima de campos no especificados).
+
+RESUMEN DE CAMBIOS INTEGRADOS EN ESTE BLOQUE 2
+#	Cambio	Ubicación
+1	2.6.6 Clase de suelo: de selección única → multiselección por zonas con sub-campos (área ha 4 dec., sector, observación)	§2.6.6
+2	2.12.2 Serialización de clase de suelo actualizada al nuevo formato multivalor	§2.12.2
+3	Campo 1.20 añadido a la Sección 1: "Superficie total del predio (ha)" auto desde mapa	§2.2.1, §2.2.4
+4	2.9.2 reescrita: superficie total automática desde coordenadas + override manual de respaldo	§2.9.2
+5	Sección 7 reestructurada: sin campo independiente de superficie; referencia a Sección 1.20; bloqueo si no hay polígono	§2.8.1, §2.8.3
+6	Botón "Usar área del mapa" eliminado; reemplazado por sincronización automática con confirmación	§2.9.2.4 (punto 6), §2.9.3
+7	2.9.3 renumerada: "Datos que aporta la Sección 8 al formulario"	§2.9.3
+8	2.12.7 nueva subsección con columnas seccion1_superficie_predio_ha, seccion1_superficie_origen, seccion5_clase_suelo	§2.12.7
+9	2.13.2 validaciones específicas actualizadas (superficie 1.20, clase de suelo)	§2.13.2
+10	Criterios 9, 19 y 19bis actualizados	§2.15
+11	Alineación completa con Bloque 1 final: Inspecciones ARQ 3D, SPAP, ARQUIDEC_3D, columna estado, columna observaciones, INSPECCIONES_ARQ3D_BD	Todo el documento
+🚦 FIN DEL BLOQUE 2 (VERSIÓN INTEGRADA FINAL)
+
+Este Bloque 2 está listo para acompañar los Bloques 1, 3, 4 y 5 en la conversación con Google AI Studio. No se debe comenzar a programar hasta haber leído los 5 bloques completos. Cualquier decisión no cubierta debe registrarse en DECISIONES.md manteniendo el mismo criterio: proyecto personal e independiente, con asistencia de IA, orientado a alimentar al SPAP, sin encargo oficial del INTI.
+
+
+---------------------------------------
+
+🔷 BLOQUE 3 — MÓDULO DE MAPA GEORREFERENCIADO, POLÍGONOS, LOTES MÚLTIPLES, CÁMARA FORENSE Y CSV ATANCHA
+INSTRUCCIÓN AL MODELO DE IA: Este es el Bloque 3 de 5 del sistema Inspecciones ARQ 3D (proyecto personal e independiente de Ernesto Daniel Rosa Cobo, con asistencia de IA, que alimenta al sistema SPAP). Debes leer los 5 bloques completos antes de generar código. No omitas ninguna especificación. Todo el texto en español venezolano. Fechas dd/mm/aaaa, horas HH:MM:SS. Hectáreas con 4 decimales, m² con 0 decimales. UTM sin decimales (enteros). El nombre "INTI" no aparece en la interfaz salvo en el crédito obligatorio y en el pie de la ficha impresa. Este módulo es el corazón técnico de la app: debe funcionar 100 % offline en campo. Cualquier decisión no cubierta se registra en DECISIONES.md.
+
+3.1 — ALCANCE Y FILOSOFÍA DEL MÓDULO
+Este módulo permite al técnico:
+
+Visualizar el mapa satelital del predio, incluso sin internet (teselas previamente descargadas).
+
+Trazar uno o varios polígonos (lotes) del predio de dos formas combinables: manual táctil y seguimiento GPS satelital.
+
+Editar vértices, agregar/quitar lotes y corregir el trazado.
+
+Ver en tiempo real las métricas: m² y ha por lote, suma acumulada del predio, y coordenadas UTM del cursor.
+
+Tomar fotografías con sello forense (fecha, hora, UTM, lote, ID) y compresión automática.
+
+Generar el CSV de coordenadas en el formato exacto que exige ATANCHA y descargarlo localmente (no se sube a Drive).
+
+Persistir todo localmente en IndexedDB y sincronizar con Google Sheets + Drive en segundo plano.
+
+Principio rector: "El mapa es la fuente de verdad de la superficie del predio." El valor de ha calculado desde el mapa es el que prevalece y se autocompleta en la Sección 1.20 del formulario (ver Bloque 2, §2.9.2).
+
+3.2 — ACTIVACIÓN DEL MÓDULO
+3.2.1 — Puntos de entrada
+El módulo de mapa se abre desde 4 accesos:
+
+Acceso	Contexto	Comportamiento
+Botón "Abrir mapa y trazar polígonos" en la Sección 8 del formulario	Durante la inspección	Abre el mapa en modo edición vinculado a la inspección en curso
+Ícono 🗺️ en la barra inferior de la PWA	Desde cualquier pantalla	Abre el mapa general (inspecciones propias) en modo visualización con opción de abrir una inspección específica
+Botón "Ir al mapa" del modal de redirección de la Sección 7	Si el usuario intenta calcular sin polígono	Abre el mapa en modo edición vinculado a la inspección en curso
+Botón "Ver en mapa" desde la ficha técnica en el panel web	Revisión institucional	Abre el mapa general con foco en el polígono de esa inspección (solo lectura)
+3.2.2 — Estados del módulo
+Modo edición (app móvil, inspección en curso): permite crear, editar y eliminar lotes, tomar fotos, generar CSV.
+
+Modo visualización (app móvil, mapa general): solo lectura; el usuario puede ver polígonos de inspecciones propias.
+
+Modo visualización avanzada (panel web, Clave Maestra): solo lectura; puede ver todos los polígonos sincronizados.
+
+Modo visualización restringida (panel web, institucional): solo lectura; puede ver todos los estados.
+
+3.2.3 — Pantalla completa
+Al abrir el mapa, la app conmuta a pantalla completa (oculta la barra inferior de navegación y el encabezado del formulario, conservando solo el encabezado del módulo de mapa).
+
+Encabezado del módulo de mapa (fijo, altura 56 px):
+
+Botón "← Volver" a la izquierda (regresa al formulario o a la pantalla anterior, con confirmación si hay cambios sin guardar).
+
+Título centrado: "Mapa del predio".
+
+Botón "⋯" (menú de opciones) a la derecha: ver opciones en §3.10.
+
+Pie del módulo de mapa (fijo, altura 64 px, siempre visible): panel unificado de métricas (ver §3.6).
+
+3.3 — PRECARGA SATELITAL OFFLINE
+3.3.1 — Fuente de teselas
+Proveedor primario: Esri World Imagery (https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}).
+
+Proveedor de respaldo (si Esri falla o no está disponible): OpenStreetMap estándar o CartoDB Positron para el modo claro.
+
+Atribución obligatoria visible en la esquina inferior derecha del mapa (según términos de Esri/OSM).
+
+3.3.2 — Descarga previa de teselas
+La descarga se realiza desde la pantalla "Pendientes" o desde el Perfil, en el apartado "Descargar mapas offline".
+
+El usuario elige:
+
+Región: un estado de Venezuela (por defecto, el estado del sujeto de la inspección en curso si hay una).
+
+Niveles de zoom: por defecto del z 10 al z 17 (suficiente para ver predios y caminos; ajustable en DECISIONES.md).
+
+Prioridad: "descargar solo lo faltante" (recomendado) o "reforzar descarga".
+
+La app muestra:
+
+Progreso en % y cantidad de teselas descargadas / total.
+
+Tamaño estimado de la descarga (MB) antes de iniciar.
+
+Espacio libre disponible en el dispositivo.
+
+Botón "Cancelar descarga" (los archivos ya descargados se conservan).
+
+Al finalizar: "Mapa de <Estado> descargado correctamente. Ya puede usarse sin conexión."
+
+3.3.3 — Almacenamiento de teselas
+Cache API (preferido) o IndexedDB con blob de la imagen.
+
+Estructura de claves: tile_<proveedor>_<z>_<x>_<y>.
+
+Límite de almacenamiento por estado: configurable en config.js (por defecto 500 MB por estado; ver DECISIONES.md).
+
+Evicción: si se excede el límite, se eliminan las teselas más antiguas (LRU) excepto las del estado actual en edición.
+
+3.3.4 — Estrategia del Service Worker
+Estrategia cache-first para teselas ya descargadas.
+
+Estrategia network-first con fallback a cache para teselas nuevas cuando hay conexión.
+
+Si no hay conexión y la tesela no está en caché: se muestra una tesela gris con leyenda "Tesela no disponible sin conexión" (no rompe el mapa).
+
+El Service Worker se activa al instalar la PWA y se actualiza al detectar nueva versión.
+
+3.3.5 — Indicador de estado offline
+Badge pequeño en la esquina superior izquierda del mapa:
+
+🟢 "En línea" (hay conexión).
+
+🟡 "Offline — mapa parcial" (sin conexión pero teselas descargadas disponibles).
+
+🔴 "Offline — sin teselas" (sin conexión y sin teselas descargadas para esa zona).
+
+Al tocar el badge, se abre un mini-panel con el % de teselas disponibles para la zona visible.
+
+3.4 — TRAZADO DUAL DE POLÍGONOS (MANUAL + GPS)
+3.4.1 — Modo A — Trazado manual táctil
+Activación: botón "✏️ Modo manual" en la barra de herramientas del mapa.
+
+Comportamiento:
+
+El usuario toca la imagen satelital para colocar vértices uno por uno.
+
+Cada toque añade un vértice en la posición exacta del toque (convertida a UTM automáticamente).
+
+Se muestra una línea punteada entre los vértices ya colocados y el cursor (previsualización del siguiente segmento).
+
+Se muestra un marcador numerado en cada vértice (1, 2, 3, …).
+
+Mínimo 4 vértices para cerrar el polígono. Si el usuario intenta cerrar con menos, mensaje: "Un polígono necesita al menos 4 vértices para cerrarse."
+
+Sin límite superior de vértices.
+
+Botones de acción (barra inferior sobre el panel de métricas):
+
+"↩️ Deshacer último punto": elimina el último vértice colocado.
+
+"✅ Cerrar polígono": cierra el polígono conectando el último vértice con el primero. Se habilita solo con ≥4 vértices.
+
+"❌ Cancelar": descarta el trazado en curso (con confirmación: "¿Descartar el polígono en trazado? Se perderán los N vértices colocados.").
+
+3.4.2 — Modo B — Seguimiento GPS automático
+Activación: botón "📡 Iniciar seguimiento GPS" en la barra de herramientas del mapa.
+
+Comportamiento:
+
+Al activar, se solicita permiso de geolocalización (si no se ha concedido antes).
+
+La app registra puntos automáticamente según el desplazamiento del técnico.
+
+Filtro de distancia mínima configurable (por defecto 5 m): solo se añade un vértice si el técnico se ha desplazado al menos 5 m desde el último punto. Evita saturación de vértices.
+
+Filtro de precisión configurable (por defecto ≤ 20 m): si la precisión GPS es peor que 20 m, no se registra el punto y se muestra un aviso "Esperando mejor señal GPS (precisión actual: X m)".
+
+Indicador visible: precisión GPS actual (ej. "📍 Precisión: 8 m").
+
+Botones de control:
+
+"⏸️ Pausar seguimiento": detiene la captura sin cerrar el polígono (útil si el técnico se detiene a descansar o a hablar con alguien).
+
+"▶️ Reanudar seguimiento": vuelve a capturar puntos.
+
+"✅ Finalizar y cerrar polígono": cierra el polígono conectando el último vértice con el primero. Se habilita solo con ≥4 vértices.
+
+"❌ Cancelar seguimiento": descarta el trazado en curso (con confirmación).
+
+El seguimiento se puede alternar con toques manuales en el mismo polígono (modo híbrido): el técnico puede caminar unos metros y luego tocar manualmente una esquina inaccesible.
+
+3.4.3 — Edición de vértices (posterior al trazado)
+Una vez cerrado un polígono, el usuario puede editar sus vértices:
+
+Activación: botón "✏️ Editar polígono" en el panel del lote correspondiente (lista de lotes, ver §3.5).
+
+Comportamiento:
+
+Los vértices se muestran como marcadores arrastrables.
+
+Arrastrar un vértice lo mueve a la nueva posición y recalcula el área del polígono en tiempo real.
+
+Tocar un segmento entre dos vértices añade un nuevo vértice en ese punto.
+
+Doble toque sobre un vértice abre un menú con:
+
+"🗑️ Eliminar este vértice" (con confirmación; solo si quedan ≥4).
+
+"📍 Ver coordenadas UTM" (muestra un modal con E y N exactos de ese vértice).
+
+"✏️ Mover manualmente" (abre un modal con campos E y N editables para mover el vértice a coordenadas exactas).
+
+Botones de acción:
+
+"↩️ Deshacer última edición".
+
+"✅ Guardar cambios": recalcula el área y actualiza el lote.
+
+"❌ Cancelar": revierte todos los cambios desde que se entró al modo edición.
+
+3.4.4 — Precisión y calidad del trazado
+El sistema calcula el área geodésica usando la fórmula esférica o elipsoidal (Turf.js o implementación propia WGS84) para cada polígono.
+
+Se muestra un indicador de calidad del polígono:
+
+🟢 "Buena": ≥4 vértices, sin auto-intersecciones, área > 0.
+
+🟡 "Regular": área calculada pero con advertencias (ej. auto-intersección menor).
+
+🔴 "Inválido": auto-intersección grave o área = 0. No se puede guardar el lote.
+
+Si el polígono tiene auto-intersecciones, se muestra: "El polígono se cruza a sí mismo. Corrija los vértices en conflicto antes de guardar." con un botón "Ver vértices en conflicto" que los resalta en rojo.
+
+3.5 — MÚLTIPLES LOTES POR PREDIO
+3.5.1 — Regla de múltiples lotes
+Un predio puede tener uno o varios lotes.
+
+Cada lote es un polígono independiente con su propio nombre, área y fotos.
+
+El límite de lotes no está definido → queda abierto (sin tope).
+
+3.5.2 — Pregunta al cerrar un polígono
+Al pulsar "✅ Cerrar polígono" (o "✅ Finalizar y cerrar polígono" en modo GPS), se abre un modal:
+
+¿Desea marcar otro lote dentro de este mismo predio?
+
+"➕ Sí, agregar otro lote" (primario)
+
+"✅ No, finalizar el trazado del predio" (secundario)
+
+Si elige "Sí", se guarda el lote actual como "Lote N" (N = número incremental) y se inicia un nuevo trazado en blanco, mostrando en el encabezado: "Trazando Lote N+1".
+
+Si elige "No", se guarda el lote actual y se regresa al panel de resumen de lotes (ver §3.5.4).
+
+3.5.3 — Nomenclatura automática de lotes
+El primer lote se llama "Lote 1".
+
+El segundo "Lote 2", y así sucesivamente.
+
+El usuario puede renombrar cualquier lote desde el panel de lotes (ver §3.5.4). Por ejemplo: "Lote norte", "Parcela del río", "Potrero 1".
+
+El nombre se guarda en la columna nombre dentro de la serialización del lote (ver §3.8).
+
+3.5.4 — Panel de resumen de lotes
+Ubicación: modal que se abre desde el botón "📋 Lotes del predio" en el menú "⋯" del encabezado del mapa, o automáticamente al finalizar el trazado.
+
+Contenido:
+
+Lista de todos los lotes con:
+
+Nombre (editable en línea).
+
+Área en m² (con 0 decimales).
+
+Área en ha (con 4 decimales).
+
+Fecha y hora de creación (timestamp).
+
+Botones por lote:
+
+"✏️ Editar polígono": vuelve al mapa en modo edición de ese lote.
+
+"🗑️ Eliminar lote": con confirmación doble ("¿Eliminar 'Lote N'? Se perderán sus fotos asociadas. Esta acción no se puede deshacer.").
+
+"📸 Ver fotos": abre la galería de fotos de ese lote.
+
+Botón "+ Agregar otro lote" al pie de la lista (abre un nuevo trazado).
+
+Fila de totales al pie de la lista:
+
+"Total del predio: X.XXXX ha" (suma de todos los lotes).
+
+3.5.5 — Regla de validación
+El predio debe tener al menos 1 lote para poder finalizar la Sección 8 del formulario.
+
+Si el usuario intenta avanzar sin lotes, mensaje: "Debe trazar al menos un lote del predio para continuar."
+
+3.6 — CÁLCULO MÉTRICO Y PANEL UNIFICADO DE MÉTRICAS
+3.6.1 — Cálculo de áreas
+Fórmula: área geodésica del polígono en WGS84 (elipsoide), calculada en metros cuadrados y convertida a hectáreas dividiendo por 10 000.
+
+Reglas de formato:
+
+m²: 0 decimales (entero).
+
+ha: 4 decimales (configurado en config.js → DECIMALES_HECTAREAS: 4).
+
+Separador decimal: punto.
+
+Sin separador de miles visible en etiquetas sobre el mapa (para evitar confusión con el formato español).
+
+3.6.2 — Etiqueta sobre cada polígono
+Sobre el centroide de cada polígono se muestra una etiqueta discreta:
+
+text
+Lote 1
+12.3456 ha
+La etiqueta se oculta automáticamente cuando el polígono ocupa muy poco espacio en pantalla (evita solapamiento). Se puede forzar la visualización desde el menú "⋯" → "Mostrar todas las etiquetas".
+
+3.6.3 — Panel unificado de métricas (pie del módulo de mapa)
+Ubicación: pie fijo del módulo de mapa, altura 64 px, siempre visible, con fondo COLORS.surface y texto COLORS.text.
+
+Contenido (de izquierda a derecha o de arriba a abajo en móvil vertical):
+
+Sección	Contenido	Formato
+Suma acumulada del predio	Total de hectáreas de todos los lotes + total de m²	Total predio: X.XXXX ha (Y m²)
+Lote en edición (si aplica)	Nombre + ha del lote actual	Lote N: Z.ZZZZ ha
+Coordenadas UTM en vivo	E y N del cursor (o del centro de la vista si es seguimiento GPS)	UTM: E 123456 / N 1234567
+Zona UTM	Zona detectada automáticamente (18N, 19N, 20N o 21N)	Zona 19N
+Precisión GPS (solo si seguimiento activo)	Precisión actual en metros	📍 8 m
+Reglas del panel:
+
+Fuente monoespaciada para las coordenadas (evita "saltos" al actualizar).
+
+Actualización en tiempo real (throttle de 250 ms para evitar consumo excesivo).
+
+No se muestran decimales en UTM (coordenadas enteras, según requisito de ATANCHA).
+
+Si no hay polígono trazado aún: Total predio: 0.0000 ha (0 m²).
+
+Si el usuario está en modo manual con el cursor fuera del mapa, se muestran las coordenadas del último toque.
+
+3.6.4 — Cálculo del centroide
+El centroide se calcula con la fórmula del centroide geométrico del polígono (no el centro de la bounding box).
+
+Para polígonos cóncavos complejos, si el centroide cae fuera del polígono, se usa el punto en el interior más cercano al centroide (polylabel o equivalente).
+
+3.6.5 — Regla de autocompletado de la Sección 1.20
+Cada vez que se agrega, edita o elimina un lote, el valor de "Superficie total del predio (ha)" de la Sección 1.20 se actualiza automáticamente.
+
+Si el usuario ya había hecho un override manual (ver Bloque 2, §2.9.2.4), se le muestra un modal de confirmación: "El mapa ahora tiene un área calculada de X ha. ¿Desea reemplazar el valor manual anterior (Y ha)?" con opciones "Sí, reemplazar" / "Conservar manual".
+
+Si conserva manual, la columna seccion1_superficie_origen queda en MANUAL_RESPALDO y no se recalcula automáticamente en el futuro hasta que el usuario lo cambie manualmente a CALCULADA_MAPA.
+
+3.7 — COORDENADAS UTM EN VIVO
+3.7.1 — Detección automática de zona UTM
+Venezuela está cubierta por las zonas 18N, 19N, 20N y 21N (WGS84).
+
+La zona se detecta automáticamente según la longitud del punto:
+
+Zona 18N: longitud entre -78° y -72°.
+
+Zona 19N: longitud entre -72° y -66°.
+
+Zona 20N: longitud entre -66° y -60°.
+
+Zona 21N: longitud entre -60° y -54°.
+
+La zona activa se muestra en el panel unificado (§3.6.3).
+
+Si el predio cruza el límite entre dos zonas (raro pero posible), se usa la zona del centroide del polígono para todas las coordenadas de ese lote. Se documenta en DECISIONES.md.
+
+3.7.2 — Conversión de coordenadas
+Conversión WGS84 lat/lon → UTM usando la fórmula estándar (proyección Transversa de Mercator) o Turf.js.
+
+Sin decimales en el resultado final de E y N (redondeo al entero más cercano).
+
+La conversión interna mantiene decimales para el cálculo de áreas (no se redondea antes de calcular).
+
+3.7.3 — Toggle de visualización de coordenadas
+El usuario puede alternar en el panel unificado entre:
+
+UTM (por defecto).
+
+Lat/Lon decimal (con 6 decimales).
+
+El toggle está en el menú "⋯" → "Mostrar coordenadas como…".
+
+3.8 — CÁMARA FORENSE INTEGRADA
+3.8.1 — Activación
+Botón "📸 Tomar foto" en la barra de herramientas del mapa.
+
+Contexto obligatorio: cada foto debe estar asociada a un lote (el lote activo en edición o el lote seleccionado en el panel de lotes).
+
+Si no hay lote activo, mensaje: "Seleccione un lote antes de tomar la foto."
+
+3.8.2 — Captura y compresión
+Al pulsar "Tomar foto", se abre la cámara nativa del dispositivo (o la cámara web en el panel de escritorio, si el equipo la tiene).
+
+Al capturar, la imagen se comprime automáticamente:
+
+Ancho máximo: 1600 px (MAX_FOTO_WIDTH en config.js).
+
+Calidad JPEG: 0.7 (FOTO_JPEG_QUALITY).
+
+Objetivo: < 300 KB por foto.
+
+La compresión se realiza con Canvas HTML5 (toBlob('image/jpeg', 0.7)).
+
+Si el archivo comprimido supera 500 KB, se recomprime a calidad 0.5.
+
+Si aún supera 500 KB, se reduce el ancho a 1200 px y se recomprime a 0.6.
+
+3.8.3 — Sello forense incrustado
+El sello se incrusta en la propia imagen (no es solo metadato), usando Canvas, en la esquina inferior izquierda, con fondo semitransparente negro (opacidad 0.6) y texto blanco.
+
+Contenido del sello (líneas):
+
+text
+Inspecciones ARQ 3D
+Fecha: dd/mm/aaaa  Hora: HH:MM:SS
+UTM Zona 19N: E 123456 / N 1234567
+Lote: Lote 1
+ID: <id_inspeccion_corto (8 caracteres)>
+Reglas del sello:
+
+Fuente sans-serif 12 px (16 px en la imagen de 1600 px de ancho).
+
+Interlineado 1.4.
+
+Padding 8 px.
+
+No se puede desactivar el sello (es obligatorio por trazabilidad).
+
+El ID de inspección se muestra acortado a 8 caracteres para ahorrar espacio; el ID completo se guarda en los metadatos del archivo.
+
+3.8.4 — Almacenamiento local de fotos
+Cada foto se guarda en IndexedDB en el almacén fotos con la estructura:
+
+javascript
+{
+  id_foto: "uuid-v4",
+  id_inspeccion: "uuid-v4",
+  id_lote: "uuid-v4" | null,
+  nombre_lote: "Lote 1",
+  blob: Blob,                     // Imagen comprimida con sello
+  timestamp_foto: "2026-11-05T14:30:22.000Z",
+  utm_este: 123456,               // Coordenada UTM del punto donde se tomó
+  utm_norte: 1234567,
+  zona_utm: "19N",
+  tamano_bytes: 245678,
+  sincronizada: false,
+  url_drive: null                 // Se llena al sincronizar
+}
+3.8.5 — Límite de fotos por inspección
+Máximo 20 fotos por inspección (MAX_FOTOS en config.js).
+
+Al llegar a 20, el botón "📸 Tomar foto" se deshabilita y se muestra: "Ha alcanzado el máximo de 20 fotos por inspección."
+
+Si el usuario intenta tomar una foto 21, mensaje: "Máximo 20 fotos por inspección. Elimine alguna foto existente para agregar una nueva."
+
+3.8.6 — Galería de fotos por lote
+Cada lote tiene su propia galería accesible desde el panel de lotes (§3.5.4).
+
+Se muestra en cuadrícula con miniaturas.
+
+Cada miniatura muestra:
+
+La imagen comprimida (miniatura).
+
+Un badge con el timestamp (dd/mm/aaaa HH:MM:SS).
+
+Un badge de estado: 🟢 Sincronizada o 🟡 Pendiente.
+
+Al tocar una miniatura, se abre la imagen a tamaño completo con:
+
+El sello forense visible.
+
+Botones: "🗑️ Eliminar foto" (con confirmación), "↻ Reemplazar foto", "⬇️ Descargar".
+
+Si hay una foto pendiente de sincronizar y el usuario la elimina, se elimina también de la cola de sincronización.
+
+3.8.7 — Asociación de fotos a lotes
+La asociación es obligatoria (cada foto pertenece a un lote).
+
+Si el usuario toma fotos del predio completo (no de un lote específico), se asocian a un pseudo-lote llamado "Predio (general)".
+
+En la hoja INSPECCIONES, la columna urls_fotos guarda las URLs separadas por ; con el formato:
+
+text
+<id_lote>#<url_drive>;<id_lote>#<url_drive>;...
+En la ficha impresa se muestran agrupadas por lote.
+
+3.9 — GENERACIÓN DEL CSV DE COORDENADAS (ATANCHA)
+3.9.1 — Formato exacto del CSV
+Estructura obligatoria (confirmada por el cliente):
+
+text
+LOTE	PUNTO	ESTE	NORTE
+1	1	697185	1090090
+1	2	697193	1090077
+...
+1	127	697468	1090292
+1	128	697448	1090278
+1	129	697368	1090197
+1	0	697185	1090090
+2	1	700100	1091000
+2	2	700200	1091000
+2	3	700200	1091200
+2	4	700100	1091200
+2	0	700100	1091000
+Reglas exactas:
+
+Regla	Detalle
+Separador de columnas	Tabulación (\t), no coma
+Separador de líneas	\n (LF, estilo Unix)
+Codificación	UTF-8 sin BOM
+Encabezado	Exactamente LOTE\tPUNTO\tESTE\tNORTE (en mayúsculas)
+Columna LOTE	Numeración secuencial: 1, 2, 3, … (no se reinicia entre lotes)
+Columna PUNTO	Empieza en 1, incrementa 2, 3, 4, … hasta el último vértice
+Último punto de cada lote	Siempre es 0 y repite las coordenadas del punto 1 del mismo lote (cierra el polígono)
+Columna ESTE	Entero sin decimales
+Columna NORTE	Entero sin decimales
+Sin comillas	No se usan comillas alrededor de los valores
+Sin espacios adicionales	No hay espacios antes ni después de los tabs
+Sin columna de zona UTM	El CSV no incluye la zona (es implícita por contexto)
+Sin columna de ID	El ID va en el nombre del archivo, no en las columnas
+Orden de puntos	El orden en que el técnico los trazó (manual o GPS). No se reordenan
+3.9.2 — Nombre del archivo CSV
+Formato obligatorio:
+
+text
+<NOMBRE_Y_CEDULA_DEL_FICHADO>.csv
+Reglas del nombre:
+
+Se toma el nombre y apellidos / razón social de la Sección 1.3.
+
+Se toma la cédula / RIF de la Sección 1.7.
+
+Se concatenan con guion bajo _.
+
+Se eliminan acentos y caracteres especiales (se normalizan a ASCII).
+
+Se reemplazan espacios por guion bajo _.
+
+Se eliminan caracteres no alfanuméricos excepto guion bajo y guion.
+
+Se truncan a máximo 100 caracteres.
+
+Ejemplos:
+
+JUAN_PEREZ_V-12345678.csv
+
+MARIA_GONZALEZ_RODRIGUEZ_V-98765432.csv
+
+ASOCIACION_AGRICOLA_EL_PORVENIR_J-123456789.csv
+
+3.9.3 — Momento de generación
+El CSV se genera automáticamente al pulsar "✅ Finalizar y cerrar polígono" en el último lote (es decir, cuando el usuario responde "No, finalizar el trazado" al modal de múltiples lotes).
+
+También se puede regenerar en cualquier momento desde:
+
+El panel de resumen de lotes → botón "📄 Generar CSV de coordenadas".
+
+La pantalla "Resumen de inspección" (antes de guardar).
+
+El menú "⋯" del mapa → "Descargar CSV de coordenadas".
+
+3.9.4 — Contenido guardado en la hoja de cálculo
+Columnas relacionadas con el CSV:
+
+Columna	Tipo	Contenido
+csv_coordenadas_contenido	Texto largo	El contenido completo del CSV (con tabs y saltos de línea)
+nombre_archivo_csv	Texto	<NOMBRE_Y_CEDULA_DEL_FICHADO>.csv
+csv_generado	SI / NO	SI cuando el usuario ha descargado el CSV al menos una vez
+fecha_csv	ISO 8601	Fecha/hora de la última descarga del CSV
+Regla importante: el CSV NO se sube a Google Drive. El contenido completo del CSV se guarda en la columna csv_coordenadas_contenido para que quede respaldado en la base de datos. El archivo CSV se descarga localmente en el dispositivo y el técnico lo lleva a la oficina.
+
+3.9.5 — Descarga del CSV en la app móvil
+Al pulsar "Descargar CSV", se genera el archivo y se dispara la descarga nativa del navegador.
+
+En Android: se guarda en la carpeta de Descargas.
+
+En iOS: se abre el menú de compartir para guardar en Archivos.
+
+Al descargar, se actualiza automáticamente:
+
+csv_generado = SI (si es la primera vez).
+
+fecha_csv = ahora() (siempre).
+
+Se muestra un toast: "CSV descargado correctamente: <nombre_archivo>.csv".
+
+3.9.6 — Descarga del CSV en el panel web
+Botón "📄 Descargar CSV" en la ficha de cada inspección.
+
+Mismo comportamiento: se descarga el CSV y se actualiza csv_generado y fecha_csv.
+
+Advertencia visible al usuario institucional: "El CSV debe cargarse manualmente al sistema ATANCHA. La descarga marca automáticamente el archivo como exportado."
+
+3.9.7 — Panel de descarga masiva (panel web)
+En el listado general de inspecciones, botón "📦 Descargar CSV masivo".
+
+Genera un archivo ZIP con un CSV por cada inspección seleccionada.
+
+El nombre de cada CSV dentro del ZIP respeta el formato <NOMBRE_Y_CEDULA_DEL_FICHADO>.csv.
+
+Se marca csv_generado = SI y fecha_csv = ahora() para todas las inspecciones incluidas.
+
+Límite: máximo 100 inspecciones por descarga masiva (para evitar archivos demasiado pesados).
+
+3.9.8 — Validación antes de generar el CSV
+Antes de generar el CSV, el sistema valida:
+
+Que exista al menos un lote trazado.
+
+Que cada lote tenga ≥4 vértices.
+
+Que el nombre del fichado (Sección 1.3) y la cédula (Sección 1.7) estén llenos (para el nombre del archivo).
+
+Si alguna validación falla, se muestra el error y se bloquea la descarga.
+
+3.10 — MENÚ "⋯" DEL MÓDULO DE MAPA
+Opciones del menú "⋯" (esquina superior derecha del módulo de mapa):
+
+Opción	Descripción
+"📋 Lotes del predio"	Abre el panel de resumen de lotes (§3.5.4)
+"📸 Tomar foto"	Abre la cámara (§3.8)
+"📄 Generar CSV de coordenadas"	Genera y descarga el CSV (§3.9)
+"🎯 Centrar en el predio"	Centra el mapa en la bounding box de todos los lotes
+"🛰️ Mostrar coordenadas como…"	Toggle UTM / Lat-Lon (§3.7.3)
+"🏷️ Mostrar todas las etiquetas"	Fuerza la visualización de etiquetas de área sobre los polígonos
+"🗺️ Descargar mapas offline"	Acceso directo a la descarga de teselas (§3.3)
+"📍 Ver coordenadas del cursor"	Muestra un modal con las coordenadas actuales del cursor (UTM y lat/lon)
+"ℹ️ Información del mapa"	Muestra la fuente de teselas, el estado de caché y el % de cobertura offline
+3.11 — PERSISTENCIA Y SINCRONIZACIÓN DEL MÓDULO
+3.11.1 — Persistencia local (IndexedDB)
+El módulo de mapa escribe en IndexedDB en tiempo real:
+
+Almacén poligonos:
+
+javascript
+{
+  id_lote: "uuid-v4",
+  id_inspeccion: "uuid-v4",
+  nombre: "Lote 1",
+  vertices: [
+    { orden: 1, utm_este: 697185, utm_norte: 1090090, lat: 10.123456, lon: -71.123456 },
+    { orden: 2, ... }
+  ],
+  area_m2: 1234567,
+  area_ha: 123.4567,
+  zona_utm: "19N",
+  geojson: { type: "Polygon", coordinates: [[[...]]] },
+  timestamp_creacion: "2026-11-05T14:30:22.000Z",
+  timestamp_ultima_edicion: "2026-11-05T14:35:10.000Z"
+}
+Almacén cola_sync: se encola un ítem tipo: "inspeccion" con todo el payload (incluyendo lotes, fotos y CSV) al pulsar "Guardar inspección" o al autoguardar (cada 5 s).
+
+3.11.2 — Serialización de la geometría en la hoja
+La columna geometria_geojson de la hoja INSPECCIONES guarda un FeatureCollection GeoJSON:
+
+json
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id_lote": "uuid-v4",
+        "nombre": "Lote 1",
+        "area_m2": 1234567,
+        "area_ha": 123.4567,
+        "zona_utm": "19N"
+      },
+      "geometry": { "type": "Polygon", "coordinates": [[[...]]] }
+    }
+  ]
+}
+3.11.3 — Sincronización con Google Drive
+Fotos: se suben a Google Drive en la carpeta /FOTOS_INSPECCIONES/<AAAA>/<MM_NombreMes>/<id_inspeccion>/foto_XX.jpg.
+
+CSV: NO se sube a Google Drive. Se queda local y en la columna csv_coordenadas_contenido.
+
+Geometría: se sube dentro del JSON de la inspección en la hoja INSPECCIONES (columna geometria_geojson).
+
+3.11.4 — Orden de sincronización (recordatorio Bloque 1)
+Cada ítem (inspección, fotos, etc.) se encola con su timestamp_inspeccion.
+
+La cola se procesa en orden FIFO de reconexión (no cronológico).
+
+El timestamp_inspeccion original es inalterable.
+
+3.12 — MAPA GENERAL (MODO VISUALIZACIÓN)
+3.12.1 — Mapa general en la PWA (móvil)
+Acceso: ícono 🗺️ en la barra inferior.
+
+Contenido: polígonos de las inspecciones propias del técnico autenticado (filtrado por correo_creador == correo_autenticado).
+
+Al tocar un polígono: se abre un popup con:
+
+Nombre del fichado.
+
+Cédula.
+
+Estado / Municipio / Parroquia.
+
+Fecha de la inspección.
+
+Botón "Ver ficha técnica".
+
+Filtros (opcional):
+
+Por estado.
+
+Por rango de fechas.
+
+Por nombre del fichado.
+
+3.12.2 — Mapa general en el panel web (institucional y clave maestra)
+Acceso: módulo 🗺️ "Mapa general" en el menú lateral.
+
+Contenido:
+
+Rol institucional: todos los polígonos de todos los estados (solo lectura).
+
+Rol clave_maestra: todos los polígonos sincronizados desde la nube, sin restricción de estado ni técnico (supervisión total).
+
+Rol tecnico: solo los polígonos de los estados donde haya creado inspecciones (ver Bloque 1, §1.6.5).
+
+Al tocar un polígono: se abre un popup con:
+
+Nombre del fichado.
+
+Cédula / RIF.
+
+Estado / Municipio / Parroquia.
+
+Teléfono.
+
+Correo.
+
+Si es RED (naturaleza).
+
+Tipo de documento jurídico.
+
+Botón "Ver ficha técnica".
+
+Botón "Cerrar".
+
+Toggle "Ver todas" (solo clave maestra): por defecto apagado para evitar cargar miles de polígonos; al activarlo, se cargan todos los polígonos de la institución. Advertencia: "Cargar todos los polígonos puede tardar. ¿Desea continuar?".
+
+Rendimiento: clustering de polígonos por zoom (agrupación visual cuando hay muchos en pantalla).
+
+3.12.3 — Filtros del mapa general (todos los roles)
+Por estado (desplegable).
+
+Por municipio (desplegable dependiente).
+
+Por rango de fechas.
+
+Por técnico (solo clave maestra).
+
+Por estado de sincronización (sincronizado / pendiente / error).
+
+3.13 — MAPA EN EL PANEL WEB (MODO TRANSCRIPCIÓN)
+3.13.1 — Uso en la transcripción presencial
+Cuando el personal institucional transcribe una ficha desde la web (productor acude presencialmente), el módulo de mapa funciona igual que en la app móvil pero con estas diferencias:
+
+No hay seguimiento GPS (el equipo de escritorio no tiene GPS).
+
+No hay cámara integrada (se permite subir fotos desde archivo con compresión automática).
+
+El trazado es solo manual táctil con el mouse.
+
+Se permite ingresar manualmente coordenadas UTM de cada vértice (útil si el técnico trajo las coordenadas anotadas en papel).
+
+3.13.2 — Ingreso manual de coordenadas UTM
+Botón "➕ Agregar vértice manualmente" en el panel de lotes.
+
+Abre un modal con:
+
+Este (E): numérico entero.
+
+Norte (N): numérico entero.
+
+Zona UTM: desplegable (18N, 19N, 20N, 21N), autodetectado por defecto.
+
+Al confirmar, se añade el vértice al polígono en la posición correspondiente.
+
+Se permite pegar una lista de coordenadas en formato E,N por línea para cargar muchos vértices de una vez.
+
+3.13.3 — Subida de fotos desde archivo (web)
+Botón "📸 Subir foto" en la galería del lote.
+
+Permite seleccionar uno o varios archivos de imagen.
+
+La compresión automática se aplica igual que en la app móvil.
+
+El sello forense se incrusta usando:
+
+Fecha y hora actuales (del servidor o del cliente).
+
+Coordenadas UTM del centroide del lote al que se asocia la foto (no del punto exacto, ya que la foto no se tomó en campo).
+
+Aclaración visible en el sello: "Foto cargada desde oficina".
+
+Se registra en la columna origen_foto = CAMPO o OFICINA.
+
+3.14 — CONSIDERACIONES DE RENDIMIENTO
+3.14.1 — Optimización del mapa
+Lazy loading de teselas satelitales: solo se cargan las visibles en el viewport.
+
+Virtualización de marcadores: si el polígono tiene >200 vértices, solo se muestran los vértices visibles al hacer zoom.
+
+Throttle de actualización de coordenadas en vivo: 250 ms.
+
+Debounce de autoguardado: 500 ms después del último cambio.
+
+Compresión de GeoJSON antes de enviarlo al backend (opcional; si el polígono tiene muchos vértices, se simplifica con Douglas-Peucker a tolerancia 1 m para la sincronización, guardando el original completo localmente).
+
+3.14.2 — Manejo de errores
+Si el mapa no puede cargar teselas (sin conexión y sin caché): se muestra una cuadrícula gris con la leyenda "Sin mapa satelital disponible. Descargue los mapas offline desde Pendientes." y un botón "Ir a descargar mapas".
+
+Si el GPS falla: mensaje "No se pudo obtener señal GPS. Verifique que el GPS esté activado y que esté al aire libre." con botón "Reintentar".
+
+Si el dispositivo se queda sin espacio: mensaje "Espacio insuficiente para guardar la foto. Libere espacio e intente de nuevo.".
+
+3.15 — SEGURIDAD Y PRIVACIDAD
+Las fotos y polígonos no se envían a ningún servidor externo (solo a Google Drive/Sheets del sistema).
+
+El acceso a las fotos en Google Drive se hace mediante URLs firmadas con permisos de lectura (compartidas como "Cualquiera con el enlace").
+
+El CSV de coordenadas no se sube a Drive (requisito confirmado); queda en la columna csv_coordenadas_contenido de la hoja y se descarga localmente.
+
+El ID de inspección en el sello de la foto se acorta a 8 caracteres (no expone el UUID completo).
+
+La ubicación GPS no se registra en segundo plano (solo cuando el usuario activa el seguimiento explícitamente).
+
+3.16 — CRITERIOS DE ACEPTACIÓN DEL BLOQUE 3
+Al finalizar el Bloque 3, el sistema debe cumplir todos estos puntos:
+
+✅ El módulo de mapa se llama "Mapa del predio" en el encabezado; no menciona "INTI".
+
+✅ El crédito obligatorio aparece en el pie del panel unificado de métricas o en el menú "⋯" → "ℹ️ Información del mapa".
+
+✅ El mapa funciona 100 % offline con teselas previamente descargadas.
+
+✅ La descarga de mapas offline funciona por estado, con progreso, tamaño estimado y cancelación.
+
+✅ El trazado dual (manual + GPS) funciona y se puede combinar en el mismo polígono.
+
+✅ El filtro de distancia mínima (5 m) y de precisión GPS (≤20 m) están activos en modo GPS.
+
+✅ La edición de vértices funciona (arrastrar, insertar, eliminar, mover manualmente).
+
+✅ La validación de auto-intersecciones funciona y bloquea el guardado de polígonos inválidos.
+
+✅ La nomenclatura incremental de lotes ("Lote 1", "Lote 2", …) funciona y es renombrable.
+
+✅ El panel unificado de métricas muestra: suma total del predio (ha + m²), lote en edición, UTM en vivo, zona UTM, y precisión GPS (si aplica).
+
+✅ Hectáreas con 4 decimales, m² con 0 decimales, UTM sin decimales.
+
+✅ El autocompletado de la Sección 1.20 funciona desde el mapa, con manejo del override manual.
+
+✅ La cámara forense funciona con compresión (máx. 1600 px, calidad 0.7, <300 KB).
+
+✅ El sello forense se incrusta en la imagen con: nombre del sistema, fecha, hora, UTM con zona, nombre del lote, ID acortado.
+
+✅ El límite de 20 fotos por inspección está activo.
+
+✅ La galería de fotos por lote funciona con miniaturas, eliminación y reemplazo.
+
+✅ El CSV ATANCHA se genera con el formato exacto: LOTE\tPUNTO\tESTE\tNORTE, tabs, LF, sin decimales, punto 0 cerrando con coordenadas del punto 1.
+
+✅ El nombre del archivo CSV es <NOMBRE_Y_CEDULA_DEL_FICHADO>.csv (normalizado a ASCII, espacios → _).
+
+✅ El CSV NO se sube a Google Drive; se guarda íntegro en csv_coordenadas_contenido y se descarga localmente.
+
+✅ Al descargar el CSV se actualiza csv_generado = SI y fecha_csv = ahora().
+
+✅ La descarga masiva en ZIP (panel web) funciona con límite de 100 inspecciones.
+
+✅ El mapa general filtra por rol (técnico → propios + estados autorizados; institucional → todos; clave maestra → todos + toggle "Ver todas").
+
+✅ El popup de polígono en el mapa general muestra los datos básicos + botón "Ver ficha técnica".
+
+✅ El modo transcripción (web) permite trazado manual, ingreso manual de coordenadas UTM y subida de fotos desde archivo con sello que dice "Foto cargada desde oficina".
+
+✅ La persistencia en IndexedDB es instantánea y resiliente a apagones.
+
+✅ La geometría GeoJSON se guarda en la columna geometria_geojson con toda la información de los lotes.
+
+✅ El orden FIFO de sincronización se respeta y el timestamp_inspeccion es inalterable.
+
+✅ El badge de estado offline (🟢/🟡/🔴) funciona correctamente.
+
+✅ La detección automática de zona UTM (18N, 19N, 20N, 21N) funciona.
+
+✅ DECISIONES.md documenta: límite de almacenamiento de teselas por estado, % de reserva legal, tolerancia de simplificación GeoJSON, decisión sobre predios que cruzan dos zonas UTM, y cualquier otra decisión no cubierta.
+
+🚦 FIN DEL BLOQUE 3
+Continúa con el Bloque 4 (Arquitectura offline-first, sincronización con Google Sheets + Drive, backend Apps Script, esquema de datos y catálogos JSON) en el siguiente mensaje. No comiences a programar hasta haber leído los 5 bloques completos.      
+
+
+-----------------------------------------------------------
+
+
+🔷 BLOQUE 4 — ARQUITECTURA OFFLINE-FIRST, SINCRONIZACIÓN CON GOOGLE SHEETS + DRIVE, BACKEND APPS SCRIPT Y ESQUEMA DE DATOS
+INSTRUCCIÓN AL MODELO DE IA: Este es el Bloque 4 de 5 del sistema Inspecciones ARQ 3D (proyecto personal e independiente de Ernesto Daniel Rosa Cobo, con asistencia de IA, que alimenta al sistema SPAP). Debes leer los 5 bloques completos antes de generar código. No omitas ninguna especificación. Todo el texto en español venezolano. Fechas dd/mm/aaaa, horas HH:MM:SS. Hectáreas con 4 decimales, m² con 0 decimales. El nombre "INTI" no aparece en la interfaz salvo en el crédito obligatorio y en el pie de la ficha impresa. Este bloque es el motor de persistencia y sincronización del sistema: garantiza que ningún dato se pierda aunque el teléfono se apague sin previo aviso, y que los datos lleguen a la nube en orden estricto de llegada (append-only). Cualquier decisión no cubierta se registra en DECISIONES.md.
+
+4.1 — FILOSOFÍA OFFLINE-FIRST
+4.1.1 — Principio rector
+"El dispositivo es la fuente de verdad hasta que la nube confirma."
+Todo dato capturado por el técnico se guarda primero en el almacenamiento local del dispositivo (IndexedDB) de forma instantánea y síncrona. La nube (Google Sheets + Drive) es un destino eventual al que llegan los datos cuando hay conexión, sin que el usuario tenga que hacer nada especial.
+
+4.1.2 — Implicaciones prácticas
+La app arranca y funciona íntegra sin conexión (excepto el login inicial del primer registro, que requiere la primera sincronización de credenciales).
+
+El usuario puede crear, editar y eliminar inspecciones sin conexión.
+
+El mapa funciona con teselas previamente descargadas (ver Bloque 3, §3.3).
+
+Los catálogos (geográficos, rubros, animales, etc.) se descargan en la primera sincronización y se cachean en IndexedDB.
+
+La sincronización nunca bloquea la interfaz: se hace en background y el usuario ve el progreso en la pantalla "Pendientes".
+
+Ningún apagón, cierre forzado o fallo de red provoca pérdida de datos.
+
+4.1.3 — Estados de sincronización de una inspección
+Cada inspección pasa por estos estados a lo largo de su ciclo de vida:
+
+Estado	Significado	Dónde se muestra
+borrador	En edición, aún no confirmada	Solo local
+guardada_local	Guardada en IndexedDB, pendiente de sincronizar	Badge amarillo 🟡
+en_cola	En la cola FIFO esperando envío	Badge amarillo 🟡
+sincronizando	Enviándose al backend	Badge azul 🔵 (spinner)
+sincronizada	Confirmada por el backend (Sheets + Drive)	Badge verde 🟢
+error	Falló tras 5 reintentos	Badge rojo 🔴
+conflicto	El backend rechazó por validación (raro)	Badge naranja 🟠
+4.2 — PERSISTENCIA LOCAL CON INDEXEDDB
+4.2.1 — Base de datos local
+Nombre: arq3d_db
+
+Versión: 1.0.0 (incrementar en futuras versiones para migraciones)
+
+Ubicación: IndexedDB del navegador (persistente hasta que el usuario limpie datos del navegador).
+
+Fallback: si IndexedDB no está disponible (navegadores muy antiguos), usar LocalStorage con advertencia visible "Su navegador usa un almacenamiento limitado. Se recomienda actualizar."
+
+4.2.2 — Almacenes (object stores)
+inspecciones (key: id_inspeccion)
+
+javascript
+{
+  id_inspeccion: "uuid-v4",
+  id_inspeccion_original: "uuid-v4" | null,
+  numero_correccion: 0,
+  es_correccion: "NO",
+  es_correccion_no_oficial: "NO",
+  correo_creador: "tecnico@ejemplo.com",
+  correo_editor: "tecnico@ejemplo.com",
+  motivo_correccion: "",
+  timestamp_inspeccion: "2026-11-05T14:30:22.000Z",
+  fecha_correccion: "2026-11-05T14:30:22.000Z",
+  estado: "Táchira",
+  estado_sync: "sincronizada",  // borrador | guardada_local | en_cola | sincronizando | sincronizada | error | conflicto
+  secciones: {
+    seccion1: { /* datos personales */ },
+    seccion2: { /* linderos */ },
+    seccion3: { /* organización social */ },
+    seccion4: { /* infraestructura, riegos, maquinaria */ },
+    seccion5: { /* condiciones físicas */ },
+    seccion6: { /* producción agrícola y animal */ },
+    seccion7: { /* sueños del productor */ },
+    seccion8: { /* referencia a lotes + geometría */ },
+    seccion9: { /* observaciones */ }
+  },
+  estado_atancha: "NO",
+  fecha_carga_atancha: null,
+  usuario_carga_atancha: null,
+  csv_generado: "NO",
+  fecha_csv: null,
+  version_app: "1.0.0",
+  ultima_modificacion_local: "2026-11-05T14:35:10.000Z"
+}
+lotes (key: id_lote)
+
+javascript
+{
+  id_lote: "uuid-v4",
+  id_inspeccion: "uuid-v4",
+  nombre: "Lote 1",
+  vertices: [ /* ver Bloque 3 §3.11.1 */ ],
+  area_m2: 1234567,
+  area_ha: 123.4567,
+  zona_utm: "19N",
+  geojson: { /* Polygon */ },
+  timestamp_creacion: "2026-11-05T14:30:22.000Z",
+  timestamp_ultima_edicion: "2026-11-05T14:35:10.000Z"
+}
+fotos (key: id_foto)
+
+javascript
+{
+  id_foto: "uuid-v4",
+  id_inspeccion: "uuid-v4",
+  id_lote: "uuid-v4" | null,
+  nombre_lote: "Lote 1",
+  blob: Blob,                    // Imagen comprimida con sello
+  timestamp_foto: "2026-11-05T14:30:22.000Z",
+  utm_este: 123456,
+  utm_norte: 1234567,
+  zona_utm: "19N",
+  tamano_bytes: 245678,
+  origen_foto: "CAMPO",          // CAMPO | OFICINA
+  sincronizada: false,
+  url_drive: null
+}
+usuarios_cache (key: correo)
+
+javascript
+{
+  correo: "tecnico@ejemplo.com",
+  nombre: "Juan Pérez",
+  cedula: "V-12345678",
+  rol: "tecnico",
+  estados_autorizados: ["Táchira", "Mérida"],
+  estados_autorizados_manual: ["Zulia"],
+  hash_clave: "...",             // Solo para validación offline opcional
+  salt: "...",
+  pin_hash: "...",
+  pin_salt: "...",
+  fecha_ultima_sync: "2026-11-05T10:00:00.000Z"
+}
+catalogos (key: clave)
+
+javascript
+{
+  clave: "rubros_vegetales",
+  json: [ /* array completo */ ],
+  fecha_actualizacion: "2026-11-05T10:00:00.000Z",
+  hash: "sha256-del-json"        // Para detectar cambios
+}
+cola_sync (key: id_item)
+
+javascript
+{
+  id_item: "uuid-v4",
+  tipo: "inspeccion" | "foto" | "edicion",
+  id_referencia: "uuid-v4",       // id_inspeccion, id_foto, etc.
+  payload: { /* JSON completo a enviar */ },
+  timestamp_inspeccion: "2026-11-05T14:30:22.000Z",
+  fecha_encolado: "2026-11-05T14:30:25.000Z",
+  estado: "pendiente",            // pendiente | enviando | ok | error
+  intentos: 0,
+  ultimo_error: null,
+  ultimo_intento: null
+}
+log_sync (key: id_log)
+
+javascript
+{
+  id_log: "uuid-v4",
+  timestamp: "2026-11-05T14:30:25.000Z",
+  tipo: "intento" | "exito" | "error",
+  id_item: "uuid-v4",
+  mensaje: "Sincronización exitosa de inspección",
+  detalle: { /* opcional */ }
+}
+config_local (key: clave)
+
+javascript
+{
+  clave: "tema",                  // "light" | "dark"
+  valor: "light",
+  fecha_modificacion: "2026-11-05T10:00:00.000Z"
+}
+4.2.3 — Reglas de escritura
+Toda escritura es síncrona (con await en la transacción) y se completa antes de continuar con la siguiente acción de UI.
+
+Autoguardado cada 5 segundos (AUTOSAVE_SEGUNDOS) y al cambiar de sección.
+
+Nunca se borra un registro hasta que:
+
+Se confirma la sincronización exitosa, y
+
+Han pasado al menos 30 días desde la sincronización (política de retención configurable en DECISIONES.md).
+
+Borrado manual solo desde "Pendientes" → "Eliminar inspección" (con confirmación doble).
+
+Transacciones atómicas para operaciones que afectan múltiples almacenes (ej. crear inspección + lotes + fotos).
+
+4.2.4 — Cuotas y límites
+IndexedDB tiene cuotas variables por navegador (típicamente 50 MB a varios GB).
+
+La app monitorea el espacio disponible y muestra advertencia si queda menos del 20 % libre.
+
+Si se supera la cuota: se ofrece al usuario eliminar inspecciones ya sincronizadas (con más de 30 días de antigüedad) o exportar backup local.
+
+4.3 — COLA DE SINCRONIZACIÓN (FIFO APPEND-ONLY)
+4.3.1 — Principio FIFO de reconexión
+Los ítems se envían en el orden exacto en que llegaron a la cola, no en el orden en que fueron creados los registros.
+
+Ejemplo:
+
+Día 1, 10:00 — Técnico A crea inspección INS-001 (offline).
+
+Día 1, 11:00 — Técnico A crea inspección INS-002 (offline).
+
+Día 1, 12:00 — Técnico B crea inspección INS-003 (offline, otro dispositivo).
+
+Día 2, 08:00 — Técnico B reconecta primero → sube INS-003.
+
+Día 2, 09:00 — Técnico A reconecta → sube INS-001, luego INS-002.
+
+Orden de llegada a la hoja: INS-003 → INS-001 → INS-002.
+Orden cronológico real (en timestamp_inspeccion): INS-001 → INS-002 → INS-003.
+
+La hoja respeta el orden de llegada, pero cada fila tiene su timestamp_inspeccion original inalterable para trazabilidad.
+
+4.3.2 — Estructura de la cola
+La cola es una lista ordenada en IndexedDB (cola_sync) ordenada por fecha_encolado ascendente.
+
+Cada ítem tiene un estado (pendiente, enviando, ok, error) y un intentos (contador).
+
+Los ítems ok se eliminan de la cola tras confirmación (o se archivan por 30 días en log_sync).
+
+4.3.3 — Procesamiento de la cola
+Disparadores del procesamiento:
+
+Al detectar el evento online del navegador.
+
+Al abrir la app (si hay conexión).
+
+Al pulsar "Sincronizar ahora" en la pantalla "Pendientes".
+
+Al completar una inspección y guardarla (si hay conexión, se intenta inmediatamente).
+
+Cada 5 minutos si hay ítems pendientes y conexión (background sync).
+
+Procesamiento secuencial: un ítem a la vez, nunca en paralelo (para evitar saturación del backend y mantener el orden FIFO).
+
+Bloqueo del procesamiento: si un ítem falla 5 veces, se marca error y se continúa con el siguiente (no bloquea la cola completa). El ítem en error se puede reintentar manualmente.
+
+Pausa automática: si el usuario está en una llamada de voz o en modo ahorro de batería extremo, la sincronización se pausa y se reanuda cuando termine.
+
+4.3.4 — Reintentos con backoff exponencial
+Intentos automáticos: hasta 5.
+
+Intervalos: 5 s, 15 s, 45 s, 2 min, 5 min (backoff exponencial con jitter de ±20 %).
+
+Tras el 5.º fallo: estado error, se muestra en "Pendientes" con el mensaje del último error, botón "Reintentar" manual.
+
+Errores recuperables (reintentan automáticamente): timeout de red, error 5xx del servidor, error de conexión.
+
+Errores no recuperables (no reintentan, van a error directo): error 4xx (validación), credenciales inválidas, payload malformado.
+
+4.3.5 — Notificaciones al usuario
+Badge en la barra inferior con el número de ítems pendientes (inspecciones + fotos).
+
+Toast al reconectar: "Conexión recuperada. Sincronizando N registros pendientes..."
+
+Toast al completar: "Sincronización completada: X inspecciones, Y fotos."
+
+Toast al fallar: "Error al sincronizar N registros. Revise la pantalla Pendientes."
+
+Notificación push opcional (si el navegador lo soporta): "Inspecciones ARQ 3D: N registros pendientes de sincronizar". Requiere permiso explícito del usuario.
+
+4.3.6 — Pantalla "Pendientes" (detalle)
+Ubicación: ítem ⏳ de la barra inferior.
+
+Secciones:
+
+Estado general: badge de conexión (🟢 en línea / 🔴 sin conexión) + contador total de pendientes.
+
+Lista de ítems pendientes: cada ítem muestra:
+
+Tipo (inspección / foto).
+
+Nombre del fichado (si es inspección) o nombre del lote (si es foto).
+
+Timestamp de encolado.
+
+Estado (🟡 pendiente / 🔵 enviando / 🔴 error).
+
+Si es error: mensaje del último error.
+
+Botón "Reintentar" (por ítem).
+
+Botones globales:
+
+"Sincronizar ahora" (procesa toda la cola manualmente).
+
+"Reintentar todos los errores".
+
+"Limpiar log" (solo el log, no los ítems).
+
+Log de sincronización: últimas 100 operaciones, con timestamp, tipo, mensaje. Ordenado del más reciente al más antiguo.
+
+4.4 — BACKEND SERVERLESS CON GOOGLE APPS SCRIPT
+4.4.1 — Configuración del proyecto
+Cuenta dueña: intiinspecciones@gmail.com.
+
+Nombre del proyecto en Apps Script: ARQUIDEC_3D_Backend.
+
+Propiedades del script (configuradas por el usuario final, ver Bloque 1 §1.4):
+
+SHEET_ID = 1YhQreP_nFV7ERguaXKk5vw0Ozh6zQ3nkuXJKF2MpUIg
+
+DRIVE_FOLDER_ID = 1l-g3q6lH2pJ8SBG4WuoCVTPs7yRvsa2q
+
+SALT_SECRET = cadena aleatoria larga (generada por el usuario).
+
+Implementación: como Aplicación Web, ejecutar como "Yo", acceso "Cualquier persona" (validación interna por token).
+
+URL pública (API_URL): https://script.google.com/macros/s/AKfycbzgAbsiNVPJnJDsy8ajpFc-ZXRAthBuYDcf9vTJnXkccqLwtibM7Rvvuyn6jaUq7GFV/exec.
+
+4.4.2 — Archivos del proyecto de Apps Script
+Codigo.gs — archivo principal con toda la lógica (ver §4.5).
+
+appsscript.json — manifiesto con permisos:
+
+json
+{
+  "timeZone": "America/Caracas",
+  "dependencies": {},
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8",
+  "webapp": {
+    "executeAs": "USER_DEPLOYING",
+    "access": "ANYONE_ANONYMOUS"
+  },
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/drive",
+    "https://www.googleapis.com/auth/script.send_mail",
+    "https://www.googleapis.com/auth/script.external_request"
+  ]
+}
+4.4.3 — Endpoints (doGet y doPost)
+doPost(e) — Endpoint principal (escritura)
+Recibe JSON en e.postData.contents con la estructura:
+
+json
+{
+  "accion": "login" | "registrar_usuario" | "recuperar_clave" | "guardar_inspeccion" | "subir_foto" | "marcar_atancha" | "marcar_csv_generado" | "actualizar_catalogo" | "obtener_catalogos" | "listar_inspecciones" | "obtener_inspeccion" | "verificar_token",
+  "token": "jwt-o-equivalente",
+  "datos": { /* payload específico de la acción */ }
+}
+doGet(e) — Endpoint de lectura (opcional, para panel web)
+Recibe parámetros por query string. Se usa principalmente para cargar catálogos iniciales y verificar el estado del backend:
+
+text
+?accion=obtener_catalogos&token=...
+?accion=ping
+4.4.4 — Autenticación por token
+Al hacer login exitoso, el backend genera un token (JWT firmado con SALT_SECRET o equivalente, o UUID aleatorio guardado en la hoja SEGURIDAD con fecha de expiración).
+
+El token se devuelve al cliente y se guarda en IndexedDB.
+
+Todas las peticiones posteriores incluyen el token en el payload.
+
+El backend valida:
+
+El token existe.
+
+El token no ha expirado (SESSION_DIAS: 7 por defecto).
+
+El rol del usuario permite la acción solicitada.
+
+Si el token es inválido o expirado: se devuelve { ok: false, error: "TOKEN_INVALIDO", mensaje: "Su sesión ha expirado. Vuelva a iniciar sesión." }.
+
+4.4.5 — Manejo de errores y códigos de respuesta
+Todas las respuestas son JSON con la estructura:
+
+json
+{
+  "ok": true | false,
+  "error": "CODIGO_ERROR" | null,
+  "mensaje": "Texto legible para el usuario",
+  "datos": { /* opcional */ }
+}
+Códigos de error estándar:
+
+Código	Significado
+CREDENCIALES_INVALIDAS	Correo o contraseña incorrectos
+USUARIO_INACTIVO	Usuario desactivado por Clave Maestra
+TOKEN_INVALIDO	Token expirado o manipulado
+TOKEN_EXPIRADO	Sesión expirada (7 días)
+PERMISO_DENEGADO	El rol no permite esta acción
+VALIDACION_FALLIDA	Payload no cumple el esquema
+CORREO_YA_REGISTRADO	El correo ya existe en SEGURIDAD
+CORREO_NO_ENCONTRADO	El correo no existe en SEGURIDAD
+ARCHIVO_DEMASIADO_GRANDE	Foto > límite permitido
+CUOTA_EXCEDIDA	Drive o Sheets sin espacio
+ERROR_INTERNO	Error inesperado del backend
+4.4.6 — Rate limiting (opcional pero recomendado)
+Máximo 60 peticiones por minuto por token.
+
+Máximo 10 intentos de login fallidos por correo por hora (además del bloqueo de PIN local).
+
+Si se excede: { ok: false, error: "RATE_LIMIT", mensaje: "Demasiadas peticiones. Intente de nuevo en X minutos." }.
+
+4.5 — LÓGICA DEL BACKEND (Codigo.gs)
+A continuación se describe la estructura que debe tener Codigo.gs. El modelo de IA debe implementar cada función de forma completa, con validaciones, manejo de errores y comentarios en español.
+
+4.5.1 — Funciones de utilidad
+javascript
+// =====================================================
+// UTILIDADES GENERALES
+// =====================================================
+
+function doPost(e) { /* enrutador principal */ }
+function doGet(e) { /* enrutador de lectura */ }
+
+function getSheet(nombrePestania) { /* abre la hoja por nombre */ }
+function getOrCreateSheet(nombrePestania) { /* crea si no existe */ }
+function getProp(key) { /* PropertiesService.getScriptProperties().getProperty(key) */ }
+
+function respuestaOK(datos, mensaje) { /* { ok: true, datos, mensaje } */ }
+function respuestaError(codigo, mensaje) { /* { ok: false, error, mensaje } */ }
+
+function hashSHA256(texto) { /* Utilities.computeDigest(SHA_256, texto) */ }
+function hashConSalt(clave, salt) { /* hashSHA256(clave + salt) */ }
+function generarSalt() { /* Utilities.getUuid() */ }
+function generarToken() { /* Utilities.getUuid() + timestamp */ }
+
+function cifrarAES(texto, clave) { /* cifrado reversible para clave_recuperacion_cifrada */ }
+function descifrarAES(cifrado, clave) { /* descifrado */ }
+
+function ahoraISO() { /* return new Date().toISOString(); */ }
+function formatearFechaVE(iso) { /* dd/mm/aaaa HH:MM:SS */ }
+
+function validarToken(token) { /* valida y devuelve el usuario o error */ }
+function verificarPermiso(usuario, accion) { /* según el rol */ }
+
+function logError(funcion, error) { /* Logger.log + registro en hoja LOGS si existe */ }
+4.5.2 — Función doPost (enrutador)
+javascript
+function doPost(e) {
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    var accion = payload.accion;
+
+    switch (accion) {
+      case "login":
+        return ContentService.createTextOutput(JSON.stringify(login(payload)))
+          .setMimeType(ContentService.MimeType.JSON);
+      case "registrar_usuario":
+        return responder(registrarUsuario(payload));
+      case "recuperar_clave":
+        return responder(recuperarClave(payload));
+      case "guardar_inspeccion":
+        return responder(guardarInspeccion(payload));
+      case "subir_foto":
+        return responder(subirFoto(payload));
+      case "marcar_atancha":
+        return responder(marcarAtancha(payload));
+      case "marcar_csv_generado":
+        return responder(marcarCsvGenerado(payload));
+      case "obtener_catalogos":
+        return responder(obtenerCatalogos(payload));
+      case "actualizar_catalogo":
+        return responder(actualizarCatalogo(payload));
+      case "listar_inspecciones":
+        return responder(listarInspecciones(payload));
+      case "obtener_inspeccion":
+        return responder(obtenerInspeccion(payload));
+      case "verificar_token":
+        return responder(verificarToken(payload));
+      default:
+        return responder(respuestaError("ACCION_DESCONOCIDA", "Acción no reconocida: " + accion));
+    }
+  } catch (err) {
+    logError("doPost", err);
+    return responder(respuestaError("ERROR_INTERNO", "Error inesperado: " + err.message));
+  }
+}
+
+function responder(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+4.5.3 — Función login(payload)
+Entrada:
+
+json
+{
+  "accion": "login",
+  "datos": {
+    "correo": "tecnico@ejemplo.com",
+    "clave": "contraseña_en_texto_plano",
+    "pin": "1234"  // opcional, si el usuario ya tiene PIN registrado
+  }
+}
+Lógica:
+
+Buscar el correo en la hoja SEGURIDAD.
+
+Si no existe → respuestaError("CREDENCIALES_INVALIDAS", "...").
+
+Si activo = NO → respuestaError("USUARIO_INACTIVO", "...").
+
+Calcular hashConSalt(clave, salt_guardado) y comparar con hash_clave.
+
+Si no coincide → respuestaError("CREDENCIALES_INVALIDAS", "...").
+
+(Opcional) Si se envía PIN, validar pin_hash igual que la contraseña.
+
+Generar token nuevo (UUID + timestamp) y guardar en SEGURIDAD en columna token_actual con token_expiracion = ahora + 7 días.
+
+Devolver:
+
+json
+{
+  "ok": true,
+  "datos": {
+    "token": "uuid-token",
+    "token_expiracion": "2026-11-12T10:00:00.000Z",
+    "usuario": {
+      "correo": "...",
+      "nombre": "...",
+      "cedula": "...",
+      "rol": "tecnico",
+      "estados_autorizados": ["Táchira", "Mérida"],
+      "estados_autorizados_manual": []
+    }
+  },
+  "mensaje": "Inicio de sesión exitoso."
+}
+4.5.4 — Función registrarUsuario(payload)
+Entrada:
+
+json
+{
+  "accion": "registrar_usuario",
+  "datos": {
+    "correo": "...",
+    "clave": "...",
+    "nombre": "...",
+    "cedula": "...",
+    "rol_solicitado": "tecnico"
+  }
+}
+Lógica:
+
+Validar que el correo no exista en SEGURIDAD.
+
+Validar formato de correo, cédula, nombre.
+
+Si rol_solicitado = clave_maestra → rechazar (solo un clave_maestra existente puede crear otro, vía panel web).
+
+Generar salt, hash_clave, clave_recuperacion_cifrada.
+
+Insertar fila en SEGURIDAD con rol = tecnico (por defecto; el rol institucional se asigna manualmente por Clave Maestra).
+
+Enviar correo de bienvenida a intiinspecciones@gmail.com con copia al usuario.
+
+Devolver OK.
+
+4.5.5 — Función recuperarClave(payload)
+Entrada:
+
+json
+{
+  "accion": "recuperar_clave",
+  "datos": { "correo": "..." }
+}
+Lógica:
+
+Buscar el correo en SEGURIDAD.
+
+Si no existe → por seguridad, devolver OK genérico (no revelar si el correo existe).
+
+Descifrar clave_recuperacion_cifrada con SALT_SECRET (AES).
+
+Enviar correo con MailApp.sendEmail():
+
+Para: el correo del usuario.
+
+Asunto: Clave de acceso — Inspecciones ARQ 3D.
+
+Cuerpo (texto plano):
+
+text
+Estimado/a <nombre>:
+
+Su clave de acceso al sistema Inspecciones ARQ 3D es:
+
+    <clave_en_texto_plano>
+
+Consérvela de forma segura. Si no solicitó este correo, ignore el mensaje.
+
+Inspecciones ARQ 3D– Desarrollado por Ernesto Daniel Rosa Cobo (Diseñado para la gestión/atención de procesos del INTI)
+Devolver OK genérico.
+
+4.5.6 — Función guardarInspeccion(payload)
+Entrada:
+
+json
+{
+  "accion": "guardar_inspeccion",
+  "token": "...",
+  "datos": {
+    "id_inspeccion": "uuid-v4",
+    "id_inspeccion_original": null,
+    "numero_correccion": 0,
+    "es_correccion": "NO",
+    "es_correccion_no_oficial": "NO",
+    "correo_creador": "...",
+    "correo_editor": "...",
+    "motivo_correccion": "",
+    "timestamp_inspeccion": "2026-11-05T14:30:22.000Z",
+    "fecha_correccion": "2026-11-05T14:30:22.000Z",
+    "estado": "Táchira",
+    "secciones": { /* todo el payload de las 9 secciones */ },
+    "lotes": [ /* array de lotes con geometría */ ],
+    "csv_coordenadas_contenido": "LOTE\tPUNTO\tESTE\tNORTE\n...",
+    "nombre_archivo_csv": "JUAN_PEREZ_V-12345678.csv",
+    "version_app": "1.0.0"
+  }
+}
+Lógica:
+
+Validar token → si inválido, error.
+
+Validar permisos:
+
+Si es_correccion = NO → solo el correo_creador puede crearla.
+
+Si es_correccion = SI y es_correccion_no_oficial = NO → solo el correo_creador.
+
+Si es_correccion = SI y es_correccion_no_oficial = SI → solo rol clave_maestra, con motivo_correccion obligatorio.
+
+Validar payload: que las 9 secciones existan (pueden estar vacías pero deben existir), que los lotes tengan ≥4 vértices, que timestamp_inspeccion esté presente.
+
+Aplanar el payload a una fila con las columnas de la hoja INSPECCIONES (ver §4.6). Serializar los campos multivalor con los formatos del Bloque 2 §2.12.
+
+Escribir fila NUEVA al final de la hoja (append-only, nunca sobrescribe).
+
+Devolver:
+
+json
+{
+  "ok": true,
+  "datos": {
+    "id_inspeccion": "uuid-v4",
+    "numero_fila": 42,
+    "timestamp_servidor": "2026-11-05T14:35:00.000Z"
+  },
+  "mensaje": "Inspección guardada correctamente."
+}
+4.5.7 — Función subirFoto(payload)
+Entrada:
+
+json
+{
+  "accion": "subir_foto",
+  "token": "...",
+  "datos": {
+    "id_foto": "uuid-v4",
+    "id_inspeccion": "uuid-v4",
+    "id_lote": "uuid-v4",
+    "nombre_lote": "Lote 1",
+    "nombre_archivo": "foto_01.jpg",
+    "contenido_base64": "data:image/jpeg;base64,...",
+    "timestamp_foto": "2026-11-05T14:30:22.000Z",
+    "utm_este": 123456,
+    "utm_norte": 1234567,
+    "zona_utm": "19N",
+    "origen_foto": "CAMPO"
+  }
+}
+Lógica:
+
+Validar token y permisos.
+
+Validar que el tamaño del base64 decodificado sea ≤ 500 KB (defensa en profundidad; la compresión ya se hizo en cliente).
+
+Crear estructura de carpetas en Drive si no existe:
+
+/<DRIVE_FOLDER_ID>/<AAAA>/<MM_NombreMes>/<id_inspeccion>/
+
+Ejemplo: /FOTOS_INSPECCIONES/2026/11_Noviembre/uuid-inspeccion/foto_01.jpg
+
+Guardar archivo con nombre <id_foto>.jpg.
+
+Establecer permisos: "Cualquiera con el enlace — Lector".
+
+Obtener la URL de visualización.
+
+Actualizar la fila correspondiente en la hoja INSPECCIONES:
+
+Buscar fila por id_inspeccion.
+
+Añadir la URL a la columna urls_fotos (concatenar con ;).
+
+Nunca se sobrescribe la fila; solo se actualiza la celda urls_fotos (esto es una excepción controlada al append-only, documentada en DECISIONES.md).
+
+Justificación: si se creara una fila nueva por cada foto, la hoja se llenaría de filas duplicadas. Se actualiza solo la columna urls_fotos y timestamp_ultima_actualizacion_fotos.
+
+Devolver:
+
+json
+{
+  "ok": true,
+  "datos": {
+    "id_foto": "uuid-v4",
+    "url_drive": "https://drive.google.com/uc?id=...",
+    "nombre_archivo": "foto_01.jpg"
+  },
+  "mensaje": "Foto subida correctamente."
+}
+Nota sobre excepción al append-only: documentar en DECISIONES.md que la única columna que se actualiza in-place es urls_fotos (y por extensión timestamp_ultima_actualizacion_fotos), porque las fotos se suben de forma asíncrona e independiente del payload de la inspección. El resto de la fila es inmutable.
+
+4.5.8 — Función marcarAtancha(payload)
+Entrada:
+
+json
+{
+  "accion": "marcar_atancha",
+  "token": "...",
+  "datos": {
+    "id_inspeccion": "uuid-v4",
+    "estado_atancha": "SI"
+  }
+}
+Lógica:
+
+Validar token y permisos (solo institucional o clave_maestra).
+
+Buscar la fila por id_inspeccion en la hoja INSPECCIONES.
+
+Actualizar (in-place) las columnas:
+
+estado_atancha = SI
+
+fecha_carga_atancha = ahoraISO()
+
+usuario_carga_atancha = correo del usuario autenticado
+
+Devolver OK con la fecha registrada.
+
+Excepción al append-only: documentar en DECISIONES.md que estas 3 columnas se actualizan in-place porque la carga a ATANCHA es un evento administrativo posterior a la inspección, no una modificación del contenido de la ficha.
+
+4.5.9 — Función marcarCsvGenerado(payload)
+Entrada:
+
+json
+{
+  "accion": "marcar_csv_generado",
+  "token": "...",
+  "datos": { "id_inspeccion": "uuid-v4" }
+}
+Lógica:
+
+Validar token y permisos.
+
+Actualizar in-place las columnas:
+
+csv_generado = SI
+
+fecha_csv = ahoraISO()
+
+Devolver OK.
+
+4.5.10 — Función obtenerCatalogos(payload)
+Lógica:
+
+Leer la hoja CATALOGOS completa.
+
+Devolver un objeto:
+
+json
+{
+  "ok": true,
+  "datos": {
+    "rubros_vegetales": [ /* array */ ],
+    "produccion_animal": [ /* array */ ],
+    "geografia_venezuela": [ /* array */ ],
+    "sujetos_productivos": [ /* array */ ],
+    /* ... todos los catálogos ... */
+  },
+  "mensaje": "Catálogos obtenidos."
+}
+4.5.11 — Función listarInspecciones(payload) (panel web)
+Lógica:
+
+Validar token y permisos.
+
+Filtrar según el rol:
+
+tecnico: solo inspecciones donde correo_creador == correo O estado en estados_autorizados.
+
+institucional: todas.
+
+clave_maestra: todas.
+
+Aplicar filtros opcionales (estado, fecha, técnico, estado_atancha).
+
+Paginar (máx. 100 registros por página).
+
+Devolver { ok: true, datos: { total, pagina, registros: [...] } }.
+
+4.5.12 — Función obtenerInspeccion(payload) (panel web)
+Lógica:
+
+Validar token y permisos.
+
+Buscar por id_inspeccion.
+
+Deserializar los campos multivalor para devolverlos como objetos estructurados.
+
+Devolver { ok: true, datos: { inspeccion_completa, historial_correcciones, urls_fotos } }.
+
+4.6 — ESQUEMA COMPLETO DE LA HOJA INSPECCIONES
+Esta es la tabla completa de columnas. El modelo de IA debe implementarla exactamente con estos nombres y tipos. Cualquier columna añadida debe documentarse en DECISIONES.md.
+
+4.6.1 — Columnas de identificación y trazabilidad
+#	Columna	Tipo	Obligatorio	Descripción
+1	id_inspeccion	UUID v4	Sí	ID único de la fila
+2	id_inspeccion_original	UUID v4	No	Si es corrección, apunta al ID original; vacío si es original
+3	numero_correccion	Entero	Sí	0 = original, 1 = 1.ª corrección, …
+4	es_correccion	SI / NO	Sí	Indica si la fila es una corrección
+5	es_correccion_no_oficial	SI / NO	Sí	SI si la hizo alguien distinto al creador
+6	correo_creador	Email	Sí	Creador original
+7	correo_editor	Email	Sí	Quien generó esta fila
+8	motivo_correccion	Texto	Condicional	Obligatorio si es_correccion_no_oficial = SI
+9	estado	Texto	Sí	Estado de Venezuela (para visibilidad por estado)
+10	timestamp_inspeccion	ISO 8601	Sí	Inalterable, generado por el dispositivo
+11	fecha_correccion	ISO 8601	Sí	Fecha/hora de esta fila
+12	version_app	Texto	Sí	Versión de la app que generó la fila
+4.6.2 — Columnas de estado administrativo
+#	Columna	Tipo	Descripción
+13	estado_atancha	SI / NO	Si fue cargada manualmente a ATANCHA
+14	fecha_carga_atancha	ISO 8601	Fecha de marcado
+15	usuario_carga_atancha	Email	Quién marcó la carga
+16	csv_generado	SI / NO	Si el CSV fue descargado
+17	fecha_csv	ISO 8601	Fecha de descarga
+18	timestamp_ultima_actualizacion_fotos	ISO 8601	Última vez que se actualizó urls_fotos
+4.6.3 — Columnas de Sección 1 (Datos personales)
+#	Columna	Tipo	Notas
+19	seccion1_naturaleza	Texto	NATURAL / JURÍDICA / RED
+20	seccion1_tipo_sujeto	Texto	Ver catálogo
+21	seccion1_tipo_sujeto_otro	Texto	Solo si eligió "Otro"
+22	seccion1_nombre_apellidos	Texto	Nombre o razón social
+23	seccion1_fecha_nacimiento	Fecha	dd/mm/aaaa
+24	seccion1_edad	Entero	
+25	seccion1_genero	Texto	M / F
+26	seccion1_cedula_rif	Texto	
+27	seccion1_telefonos	Texto	Separados por ;
+28	seccion1_correo	Email	
+29	seccion1_direccion	Texto	
+30	seccion1_estado	Texto	(Duplicado de estado para conveniencia; ver nota)
+31	seccion1_municipio	Texto	
+32	seccion1_parroquia	Texto	
+33	seccion1_sector	Texto	
+34	seccion1_comuna	Texto	
+35	seccion1_consejo_comunal	Texto	
+36	seccion1_consejo_campesino	Texto	
+37	seccion1_tiempo_ocupacion_anios	Entero	
+38	seccion1_tiempo_ocupacion_meses	Entero	
+39	seccion1_superficie_predio_ha	Numérico (4 decimales)	Calculado del mapa o manual de respaldo
+40	seccion1_superficie_origen	Texto	CALCULADA_MAPA / MANUAL_RESPALDO
+41	seccion1_red_nombre	Texto	Solo si Naturaleza = RED
+42	seccion1_red_tipo	Texto	Solo si Naturaleza = RED
+Nota sobre estado duplicado: la columna 9 (estado) es la que usa el sistema para filtrado; la columna 30 (seccion1_estado) es la del formulario. Se mantienen ambas por compatibilidad con importaciones externas y por claridad del esquema. Se sincronizan automáticamente.
+
+4.6.4 — Columnas de Sección 2 (Linderos)
+#	Columna	Tipo
+43	seccion2_nombre_predio	Texto
+44	seccion2_lindero_norte	Texto
+45	seccion2_lindero_sur	Texto
+46	seccion2_lindero_este	Texto
+47	seccion2_lindero_oeste	Texto
+4.6.5 — Columnas de Sección 3 (Comercialización y organización social)
+#	Columna	Tipo	Notas
+48	seccion3_organizacion_social	Texto	Valores separados por ,
+49	seccion3_organizacion_social_otro	Texto	Solo si eligió "Otro"
+50	seccion3_tipo_tenencia	Texto	
+51	seccion3_tipo_tenencia_otro	Texto	Solo si eligió "Otro"
+52	seccion3_fortalezas	Texto	Valores separados por ,
+53	seccion3_fortalezas_otro	Texto	Solo si eligió "Otro"
+54	seccion3_potencialidades	Texto	Valores separados por ,
+4.6.6 — Columnas de Sección 4 (Infraestructura, servicios y equipos)
+#	Columna	Tipo	Notas
+55	seccion4_infraestructuras	Texto serializado	Ver Bloque 2 §2.12.1
+56	seccion4_riegos	Texto serializado	Ver Bloque 2 §2.12.1
+57	seccion4_maquinaria	Texto serializado	Ver Bloque 2 §2.12.1
+4.6.7 — Columnas de Sección 5 (Condiciones físicas y ambiental)
+#	Columna	Tipo	Notas
+58	seccion5_relieve	Texto	Valores separados por ,
+59	seccion5_pendiente	Texto	Valores separados por ,
+60	seccion5_vialidad	Texto serializado	Ver Bloque 2 §2.12.2
+61	seccion5_cuerpos_agua	Texto serializado	Ver Bloque 2 §2.12.2
+62	seccion5_vegetacion	Texto serializado	Ver Bloque 2 §2.12.2
+63	seccion5_clase_suelo	Texto serializado	Ver Bloque 2 §2.6.6.5 (multiselección con sub-campos)
+4.6.8 — Columnas de Sección 6 (Producción agrícola y animal)
+#	Columna	Tipo	Notas
+64	seccion6_tecnica	Texto	Valores separados por , (multiselección)
+65	seccion6_sistema	Texto	Valores separados por , (multiselección)
+66	seccion6_rubros_vegetales	Texto serializado	Ver Bloque 2 §2.12.4
+67	seccion6_produccion_animal	Texto serializado	Ver Bloque 2 §2.12.5
+4.6.9 — Columnas de Sección 7 (Sueños del productor)
+#	Columna	Tipo
+68	seccion7_vision_5anios	Texto (800)
+69	seccion7_rubro_principal	Texto
+70	seccion7_animal_incorporar	Texto
+71	seccion7_desea_transformar	SI / NO
+72	seccion7_descripcion_transformacion	Texto (300)
+73	seccion7_modalidad_trabajo	Texto (valores separados por ,)
+74	seccion7_modalidad_otro	Texto
+75	seccion7_empleos_esperados	Entero
+76	seccion7_limitaciones	Texto (500)
+77	seccion7_superficie_con_produccion_ha	Numérico (4 decimales)
+78	seccion7_superficie_con_produccion_pct	Numérico (2 decimales)
+79	seccion7_superficie_sin_produccion_ha	Numérico (4 decimales)
+80	seccion7_superficie_sin_produccion_pct	Numérico (2 decimales)
+81	seccion7_superficie_subtotal_ha	Numérico (4 decimales)
+82	seccion7_superficie_subtotal_pct	Numérico (2 decimales)
+83	seccion7_superficie_no_aprovechable_ha	Numérico (4 decimales)
+84	seccion7_superficie_no_aprovechable_pct	Numérico (2 decimales)
+85	seccion7_superficie_reserva_ha	Numérico (4 decimales)
+86	seccion7_superficie_reserva_pct	Numérico (2 decimales)
+87	seccion7_superficie_total_ha	Numérico (4 decimales)
+88	seccion7_superficie_total_pct	Numérico (2 decimales)
+4.6.10 — Columnas de Sección 8 (Mapa / Coordenadas)
+#	Columna	Tipo	Notas
+89	seccion8_lotes_cantidad	Entero	Número de lotes
+90	seccion8_geometria_geojson	Texto largo	FeatureCollection completo
+91	seccion8_utm_zona_principal	Texto	Zona del centroide del predio
+92	seccion8_utm_centro_este	Entero	Centroide del predio
+93	seccion8_utm_centro_norte	Entero	Centroide del predio
+94	csv_coordenadas_contenido	Texto largo	Contenido completo del CSV
+95	nombre_archivo_csv	Texto	<NOMBRE_Y_CEDULA>.csv
+96	urls_fotos	Texto largo	Separadas por ;
+4.6.11 — Columnas de Sección 9 (Observaciones)
+#	Columna	Tipo
+97	seccion9_observaciones	Texto (1500)
+4.6.12 — Columnas de metadatos adicionales
+#	Columna	Tipo
+98	timestamp_servidor_recepcion	ISO 8601
+99	ip_origen	Texto (opcional, para auditoría)
+100	user_agent	Texto (opcional)
+4.6.13 — Ejemplo de fila (una sola línea)
+text
+d3b07384-d9a0-4c9b-8c1e-1a2b3c4d5e6f	(original)	0	NO	NO	tecnico@ejemplo.com	tecnico@ejemplo.com		Táchira	2026-11-05T14:30:22.000Z	2026-11-05T14:30:22.000Z	1.0.0	NO		NO	2026-11-05T14:35:00.000Z	NATURAL	AGRICULTOR		JUAN PÉREZ	15/03/1980	46	M	V-12345678	+58 412-1234567	juan@ejemplo.com	Calle 5, Sector El Centro, Táchira	Táchira	Jáuregui	La Grita	Sector Centro	Comuna La Esperanza	Consejo Comunal La Esperanza		(15)	(3)	123.4567	CALCULADA_MAPA			Finca La Esperanza	Quebrada La Colorada	Carretera Nacional	Fila de montaña	Río Chiquito	Consejos Comunales, Movimiento Social		Carta Agraria		Asistencia técnica, Financiamiento		Mercado, Abastos, Agroindustrias	Vivienda:Materiales=Bloque|Condicion=Buena|Servicios=Agua,Luz|Existente=1|Deseado=1|Area_m2=120|Proposito=Vivienda familiar;Almacenamiento:Materiales=Zinc|Condicion=Regular|Servicios=Luz|Existente=1|Deseado=1|Area_m2=60|Proposito=Depósito de granos	Goteo:Condicion=Buena|Cantidad=2|Area_m2=500	Tractor:Condicion=Buena|Cantidad=1	Plano,Ondulado	0%-3%,8%-20%	Externa:Condicion=Buena|Tipo=Asfalto|Cantidad=2|Unidad=Kilómetros	Río:Condicion=Perenne|Cantidad=1|Ubicacion=Dentro del predio	Alta:Bosque|Area_ha=12.5000	Clase III:Area_ha=12.5000|Sector=Lote norte|Observacion=Suelo franco arcilloso	Convencional,Orgánico	Intensivo	Cambur:Existente_Cantidad=500|Existente_Ha=1.2500|...	Bovinos:Proposito=Leche|Existente_Cantidad=15|Deseado_Cantidad=20|Superficie_Ha=10.0000	Quiero una finca próspera...	Cambur	Bovinos	SI	Procesar el cambur en pulpa	Conuquera,Campesina	3	Falta de agua, mal estado de la vía, precios bajos	12.5000	10.13	5.0000	4.05	17.5000	14.18	5.0000	4.05	12.3456	10.00	34.8456	28.23	1	{"type":"FeatureCollection","features":[...]}	19N	698000	1090500	LOTE	PUNTO	ESTE	NORTE\n1	1	697185	1090090\n...	JUAN_PEREZ_V-12345678.csv	https://drive.google.com/uc?id=...;https://drive.google.com/uc?id=...	Se observó un lote con presencia de erosión.	2026-11-05T14:35:00.000Z		
+4.7 — ESQUEMA COMPLETO DE LA HOJA SEGURIDAD
+#	Columna	Tipo	Descripción
+1	id_usuario	UUID	
+2	correo	Email único	
+3	hash_clave	SHA-256 + salt	
+4	salt	Cadena aleatoria	
+5	clave_recuperacion_cifrada	AES	Para recuperación por correo
+6	nombre	Texto	
+7	cedula	Texto	
+8	rol	tecnico / institucional / clave_maestra	
+9	fecha_registro	ISO 8601	
+10	activo	SI / NO	
+11	pin_hash	SHA-256 + salt	
+12	pin_salt	Cadena aleatoria	
+13	intentos_pin_fallidos	Entero	
+14	bloqueo_pin_hasta	ISO 8601	
+15	estados_autorizados_manual	Texto	CSV de estados extra (otorgados por Clave Maestra)
+16	token_actual	UUID	Token de sesión activo
+17	token_expiracion	ISO 8601	
+18	fecha_ultimo_login	ISO 8601	
+19	fecha_ultima_actividad	ISO 8601	
+4.8 — ESQUEMA COMPLETO DE LA HOJA CATALOGOS
+#	Columna	Tipo	Descripción
+1	clave	Texto	Identificador del catálogo (ver §4.9)
+2	json	Texto largo	JSON completo del catálogo
+3	fecha_actualizacion	ISO 8601	
+4	hash	SHA-256	Para detectar cambios
+5	version	Entero	Incrementa con cada actualización
+4.9 — CATÁLOGOS JSON COMPLETOS
+Los siguientes catálogos se guardan en la hoja CATALOGOS con la clave indicada y se cachean en IndexedDB en el almacén catalogos.
+
+4.9.1 — naturaleza_sujeto
+json
+["NATURAL", "JURÍDICA", "RED"]
+4.9.2 — sujetos_productivos
+json
+[
+  "AGRICULTOR", "AGROURBANO", "ARTESANO", "CACAOTERO", "CAFETALERO",
+  "CAMPESINO", "CAÑICULTOR", "CAPRICULTOR", "CIENTÍFICO E INNOVADOR",
+  "CLAP", "COMERCIANTE", "COMUNERO", "CONUQUERO", "EMPRENDEDOR",
+  "ESTUDIANTES", "INDÍGENA", "JUVENTUD", "MILICIANO", "MUJER", "PESCADOR"
+]
+4.9.3 — geografia_venezuela
+Estructura completa (24 estados + Distrito Capital). El modelo debe generar la estructura completa con todos los municipios y parroquias de Venezuela. Si no puede generar la lista completa, debe crear la estructura con al menos todos los estados y los municipios/parroquias de 3 estados de ejemplo, y documentar en DECISIONES.md que el resto debe completarse manualmente o importarse.
+
+Estructura:
+
+json
+[
+  {
+    "estado": "Amazonas",
+    "municipios": [
+      {
+        "municipio": "Alto Orinoco",
+        "parroquias": ["Alto Orinoco", "Huachamacare", "Marawaka", "Mavaca", "Sierra Parima"]
+      },
+      { "municipio": "Atabapo", "parroquias": ["Atabapo", "Caname", "Ucata", "Yapacana"] }
+    ]
+  },
+  {
+    "estado": "Anzoátegui",
+    "municipios": [ /* ... */ ]
+  }
+  /* ... resto de estados ... */
+]
+4.9.4 — rubros_vegetales
+Lista limpia (sin (F), (M), (MC), (CC)), con todos los rubros del catálogo del Bloque 2 §2.11.3.
+
+4.9.5 — produccion_animal
+Estructura completa del Bloque 2 §2.11.4 (con categoria y propositos_permitidos).
+
+4.9.6 — materiales_infraestructura
+json
+["Bahareque", "Bloque", "Concreto", "Madera", "Lámina metálica", "Zinc", "Mixto", "Otro"]
+4.9.7 — condiciones
+json
+["Buena", "Regular", "Mala"]
+4.9.8 — infraestructuras
+json
+["Vivienda", "Almacenamiento", "Galpón", "Corrales", "Sistema de agua", "Cerca perimetral", "Sistema eléctrico", "Casa de cultivo", "Otro"]
+4.9.9 — metodos_riego
+json
+["Goteo", "Aspersión", "Gravedad", "Canal de infiltración", "Otro"]
+4.9.10 — maquinaria_equipos
+json
+["Tractor", "Implementos agrícolas", "Desmalezadora", "Motocultor", "Bomba de agua", "Otro"]
+4.9.11 — tipos_vialidad
+json
+["Asfalto", "Cemento", "Granzón", "Tierra", "Otro"]
+4.9.12 — cuerpos_agua
+json
+["Río", "Quebrada", "Manantial", "Laguna Natural", "Laguna Artificial", "Aljibe", "Pozo", "Otro"]
+4.9.13 — clases_vegetacion
+json
+["Herbácea", "Arbustiva", "Bosque", "Plantación forestal", "Matorral", "Otro"]
+4.9.14 — clases_suelo
+json
+["Clase I", "Clase II", "Clase III", "Clase IV", "Clase V", "Clase VI", "Clase VII", "Clase VIII", "No determinada"]
+4.9.15 — relieves
+json
+["Plano", "Llanura", "Ondulado", "Montañoso"]
+4.9.16 — pendientes
+json
+["0%-3%", "3%-8%", "8%-20%", "20%-45%", "Más 45%"]
+4.9.17 — modalidades_trabajo
+json
+["Conuquera", "Campesina", "Cacaotera", "Cafetalera", "Otro"]
+4.9.18 — tipos_red
+json
+["Comunal", "Productiva", "Social", "Otra"]
+4.9.19 — unidades_cantidad_vialidad
+json
+["Metros", "Kilómetros", "Tramos"]
+4.9.20 — ubicacion_cuerpos_agua
+json
+["Dentro del predio", "Cerca del predio"]
+4.10 — ESTRUCTURA DE CARPETAS EN GOOGLE DRIVE
+text
+<DRIVE_FOLDER_ID>/                      (1l-g3q6lH2pJ8SBG4WuoCVTPs7yRvsa2q)
+├── 2026/
+│   ├── 01_Enero/
+│   │   ├── <id_inspeccion_1>/
+│   │   │   ├── <id_foto_1>.jpg
+│   │   │   ├── <id_foto_2>.jpg
+│   │   │   └── ...
+│   │   └── <id_inspeccion_2>/
+│   │       └── ...
+│   ├── 02_Febrero/
+│   └── .../12_Diciembre/
+├── 2027/
+└── 2028/
+Reglas:
+
+Los nombres de los meses son 01_Enero, 02_Febrero, …, 12_Diciembre (con número para ordenar).
+
+Cada inspección tiene su propia subcarpeta con el id_inspeccion completo (UUID).
+
+Las fotos dentro se nombran <id_foto>.jpg.
+
+El CSV no se sube a Drive (queda solo local + en la hoja, ver §4.5.6 y §4.5.7).
+
+Los permisos de cada archivo se establecen automáticamente a "Cualquiera con el enlace — Lector" al subir.
+
+4.11 — INICIALIZACIÓN DEL SISTEMA (PRIMER ARRANQUE)
+4.11.1 — Primer login (requiere internet)
+El usuario debe tener conexión a internet la primera vez que abre la app.
+
+Ingresa correo + contraseña.
+
+El backend valida y devuelve token + datos del usuario + lista de estados autorizados.
+
+La app descarga y cachea en IndexedDB:
+
+Todos los catálogos (§4.9).
+
+Datos del usuario en usuarios_cache.
+
+Se solicita al usuario que elija el estado inicial para descargar teselas satelitales (opcional, se puede posponer).
+
+Se solicita al usuario que configure su PIN (4 dígitos) para acceso rápido futuro.
+
+Se le pide permiso para notificaciones (opcional).
+
+4.11.2 — Arranques posteriores (offline OK)
+La app lee usuarios_cache de IndexedDB.
+
+Muestra la pantalla de PIN (4 dígitos).
+
+Al validar el PIN (hash local), el usuario accede a la app.
+
+La app funciona íntegra offline.
+
+Si hay conexión, se dispara la sincronización de la cola en background.
+
+4.11.3 — Actualización de catálogos
+Cada 24 horas (o al detectar conexión si han pasado más de 24 h), la app consulta al backend la versión de cada catálogo.
+
+Si la versión cambió, descarga el nuevo catálogo y actualiza IndexedDB.
+
+Se muestra un toast discreto: "Catálogos actualizados.".
+
+Si hay una inspección en curso y se actualizan los catálogos, los campos ya llenos no se modifican (solo se actualizan las opciones disponibles para nuevos ítems).
+
+4.12 — MANEJO DE ERRORES Y CASOS BORDE
+4.12.1 — Casos cubiertos
+Caso	Comportamiento
+Apagón durante edición	Al reabrir, modal de recuperación con el estado exacto
+Pérdida de conexión a mitad de sync	Reintento automático con backoff
+Backend caído (Google down)	Ítems quedan en error, reintento manual posible
+Token expirado	Modal de re-login; los datos locales se conservan
+Espacio insuficiente en IndexedDB	Advertencia + sugerencia de eliminar sincronizadas antiguas
+Foto corrupta o ilegible	Se marca como error en la cola y se notifica al usuario
+CSV con nombre duplicado (dos personas con mismo nombre y cédula)	Se añade sufijo _2, _3 automáticamente al nombre del archivo local, pero el nombre guardado en nombre_archivo_csv es el original
+Conflicto de edición (dos técnicos editan la misma inspección offline)	Se resuelve por append-only: ambas se suben como correcciones separadas; la vigente es la de mayor numero_correccion con es_correccion_no_oficial = NO; si ambas son no oficiales, la de mayor numero_correccion
+Usuario eliminado mientras tenía sesión abierta	Al siguiente intento de sync, el backend devuelve USUARIO_INACTIVO; la app fuerza cierre de sesión
+4.12.2 — Backup y exportación local
+En Perfil → "Exportar backup local", el usuario puede descargar un archivo JSON con todas las inspecciones, lotes y catálogos.
+
+Útil para migrar de dispositivo o como respaldo ante pérdida del teléfono.
+
+No incluye fotos (por peso). Las fotos se respaldan solo en Google Drive.
+
+4.13 — SEGURIDAD
+4.13.1 — Medidas implementadas
+Contraseñas: nunca se almacenan en texto plano en el cliente; solo en el backend cifradas para recuperación.
+
+Hash SHA-256 + salt para validación de login y PIN.
+
+Token de sesión con expiración de 7 días.
+
+HTTPS obligatorio en todas las comunicaciones (Apps Script lo fuerza).
+
+CORS restringido al dominio de la PWA (configurado en appsscript.json).
+
+Rate limiting (§4.4.6).
+
+Validación de permisos en cada endpoint según el rol.
+
+Sanitización de inputs para evitar inyección de fórmulas en Google Sheets (prefijar con apóstrofo ' los valores que empiecen por =, +, -, @).
+
+Sello de auditoría en la hoja: timestamp_servidor_recepcion, ip_origen, user_agent.
+
+4.13.2 — Sanitización para Google Sheets (crítico)
+Regla obligatoria: cualquier valor de texto que empiece por =, +, - o @ debe ser prefijado con un apóstrofo (') antes de escribirlo en la hoja, para evitar que Google Sheets lo interprete como fórmula (CSV injection).
+
+Función de utilidad:
+
+javascript
+function sanitizarParaSheet(valor) {
+  if (typeof valor === "string" && /^[=+\-@]/.test(valor)) {
+    return "'" + valor;
+  }
+  return valor;
+}
+4.14 — CRITERIOS DE ACEPTACIÓN DEL BLOQUE 4
+Al finalizar el Bloque 4, el sistema debe cumplir todos estos puntos:
+
+✅ Existe la base de datos arq3d_db en IndexedDB con los 8 almacenes definidos en §4.2.2.
+
+✅ Toda escritura es síncrona y se completa antes de continuar con la UI.
+
+✅ El autoguardado cada 5 segundos y al cambiar de sección funciona.
+
+✅ La recuperación tras apagón funciona con modal de confirmación.
+
+✅ La cola FIFO se procesa en el orden exacto de llegada, no cronológico.
+
+✅ Los reintentos con backoff exponencial (5 s, 15 s, 45 s, 2 min, 5 min) funcionan.
+
+✅ El estado error se alcanza tras 5 fallos y se permite reintento manual.
+
+✅ La pantalla "Pendientes" muestra lista, estados, log y botones de reintento.
+
+✅ El backend Codigo.gs implementa las 11 acciones del doPost: login, registrar_usuario, recuperar_clave, guardar_inspeccion, subir_foto, marcar_atancha, marcar_csv_generado, obtener_catalogos, actualizar_catalogo, listar_inspecciones, obtener_inspeccion, verificar_token.
+
+✅ La autenticación por token con expiración de 7 días funciona.
+
+✅ La recuperación de contraseña envía correo con asunto Clave de acceso — Inspecciones ARQ 3D y cuerpo formal.
+
+✅ La escritura en la hoja es append-only (excepto las 3 columnas administrativas documentadas).
+
+✅ El esquema completo de 100 columnas de la hoja INSPECCIONES está implementado.
+
+✅ El esquema de 19 columnas de la hoja SEGURIDAD está implementado.
+
+✅ El esquema de 5 columnas de la hoja CATALOGOS está implementado.
+
+✅ Los 20 catálogos JSON del §4.9 están definidos y se cargan desde la hoja.
+
+✅ La estructura de carpetas de Drive por año/mes/id_inspeccion funciona.
+
+✅ Los permisos de los archivos de Drive se establecen a "Cualquiera con el enlace — Lector".
+
+✅ El CSV NO se sube a Drive; se guarda en csv_coordenadas_contenido y se descarga localmente.
+
+✅ La sanitización para Google Sheets (prefijo ' en valores con =, +, -, @) está implementada.
+
+✅ El rate limiting (60 req/min por token, 10 intentos de login/hora) está activo.
+
+✅ La inicialización del sistema (§4.11) funciona: primer login online + descarga de catálogos + configuración de PIN.
+
+✅ Los arranques posteriores funcionan offline con PIN.
+
+✅ La actualización de catálogos cada 24 h funciona sin afectar inspecciones en curso.
+
+✅ El backup local exportable a JSON funciona.
+
+✅ El manejo de casos borde (§4.12.1) está implementado.
+
+✅ DECISIONES.md documenta: la política de retención de 30 días, la excepción al append-only (columnas administrativas y urls_fotos), el % legal de reserva por defecto, y cualquier otra decisión no cubierta.
+
+🚦 FIN DEL BLOQUE 4
+Continúa con el Bloque 5 (Panel web institucional, visor de ficha imprimible, gestión de usuarios, búsqueda por cédula, control ATANCHA/CSV, mapa general y correcciones no oficiales) en el siguiente mensaje. No comiences a programar hasta haber leído los 5 bloques completos.
+
+--------------------------------------------------
+
+
+🔷 BLOQUE 5 — PANEL WEB INSTITUCIONAL, VISOR DE FICHA IMPRIMIBLE, GESTIÓN DE USUARIOS, BÚSQUEDA POR CÉDULA, CONTROL ATANCHA/CSV, MAPA GENERAL Y CORRECCIONES NO OFICIALES
+INSTRUCCIÓN AL MODELO DE IA: Este es el Bloque 5 de 5 del sistema Inspecciones ARQ 3D (proyecto personal e independiente de Ernesto Daniel Rosa Cobo, con asistencia de IA, que alimenta al sistema SPAP). Debes leer los 5 bloques completos antes de generar código. No omitas ninguna especificación. Todo el texto en español venezolano. Fechas dd/mm/aaaa, horas HH:MM:SS. Hectáreas con 4 decimales, m² con 0 decimales. El nombre "INTI" no aparece en la interfaz salvo en el crédito obligatorio y en el pie de la ficha impresa. El panel web es la cara institucional del sistema: se usa desde escritorio o tablet, requiere conexión a internet, y NO tiene GPS ni cámara (permite subir fotos desde archivo). Cualquier decisión no cubierta se registra en DECISIONES.md.
+
+5.1 — ALCANCE Y FILOSOFÍA DEL PANEL WEB
+5.1.1 — Objetivo
+Proporcionar al personal institucional (usuarios institucional y clave_maestra) y a los técnicos una herramienta web que permita:
+
+Recibir y visualizar las inspecciones sincronizadas desde campo.
+
+Transcribir directamente una ficha cuando el productor acuda presencialmente a la oficina o cuando no se haya usado el dispositivo móvil.
+
+Buscar sujetos por cédula con filtro de estado.
+
+Consultar el mapa general con todos los polígonos permitidos según el rol.
+
+Imprimir la ficha técnica en formato documento limpio (ahorro de papel).
+
+Descargar el CSV de coordenadas para carga manual en ATANCHA.
+
+Marcar manualmente cuándo una inspección fue cargada a ATANCHA (con fecha y usuario).
+
+Gestionar usuarios (solo Clave Maestra).
+
+Ver correcciones no oficiales con badge rojo y botón específico.
+
+Configurar preferencias personales (tema, cuenta).
+
+5.1.2 — Diferencias con la app móvil
+Característica	App móvil (PWA)	Panel web
+Login	Correo + contraseña la primera vez; luego PIN de 4 dígitos	Solo correo + contraseña (sin PIN)
+Conexión	Funciona 100 % offline	Requiere conexión a internet
+GPS	Sí (trazado por seguimiento)	No (solo trazado manual)
+Cámara	Sí (cámara nativa)	No (subida desde archivo con compresión)
+Formulario	Idéntico	Idéntico (mismos componentes)
+Mapa	Con teselas descargadas offline	Con teselas en línea (Esri World Imagery)
+CSV	Se descarga localmente	Se descarga localmente
+Gestión de usuarios	No	Solo Clave Maestra
+Correcciones no oficiales	No (solo edición propia)	Sí (con badge rojo y motivo obligatorio)
+Instalación	PWA instalable	No instalable (acceso por navegador)
+5.1.3 — Principio rector
+"El panel web es la vista institucional y la fuente de impresión y control administrativo. La app móvil es la fuente de captura en campo."
+El panel web nunca reemplaza la captura en campo, pero sí permite transcribir fichas presenciales y gestionar todo el ciclo administrativo (ATANCHA, CSV, correcciones, usuarios).
+
+5.2 — AUTENTICACIÓN Y ACCESO AL PANEL WEB
+5.2.1 — Login (solo correo + contraseña)
+Sin PIN. El PIN es exclusivo de la app móvil.
+
+Pantalla de login con:
+
+Fondo: BACKGROUND_IMAGE con overlay oscuro al 40 %.
+
+Logo principal centrado, altura 96 px.
+
+Título: Inspecciones ARQ 3D.
+
+Subtítulo: Panel institucional.
+
+Campos: Correo electrónico + Contraseña (con botón de ojo para mostrar/ocultar).
+
+Botón "Iniciar sesión" (verde institucional).
+
+Enlace "Olvidé mi contraseña" (abre modal para solicitar recuperación por correo).
+
+Pie de pantalla: crédito obligatorio completo.
+
+Recordar sesión con checkbox: si se marca, el token se guarda en IndexedDB durante 7 días (configurable en SESSION_DIAS); si no se marca, dura hasta cerrar el navegador.
+
+5.2.2 — Recuperación de contraseña
+Modal con un único campo: Correo electrónico.
+
+Al enviar: se llama al backend (accion: recuperar_clave), que envía correo con asunto Clave de acceso — Inspecciones ARQ 3D.
+
+Mensaje genérico al usuario: "Si el correo está registrado, recibirá un mensaje con sus credenciales. Revise también la carpeta de spam."
+
+No se revela si el correo existe o no.
+
+5.2.3 — Persistencia de sesión
+Token JWT (o UUID) guardado en IndexedDB.
+
+Al abrir el panel web, si hay token válido y no expirado, se entra directo al dashboard.
+
+Si el token expiró, se muestra mensaje "Su sesión ha expirado. Vuelva a iniciar sesión." y se redirige al login.
+
+Cierre de sesión manual: desde el menú de usuario → "Cerrar sesión" (con confirmación).
+
+5.2.4 — Validación de rol
+Al autenticarse, el backend devuelve el rol del usuario.
+
+El panel web oculta los módulos que no correspondan al rol:
+
+tecnico: ve Inicio, Inspecciones (solo propias + estados autorizados), Nueva inspección, Mapa general (restringido), Configuración. No ve Usuarios.
+
+institucional: ve Inicio, Inspecciones (todas), Nueva inspección, Mapa general (todas), Configuración. No ve Usuarios.
+
+clave_maestra: ve todos los módulos incluyendo Usuarios.
+
+5.3 — ESTRUCTURA GENERAL DEL PANEL WEB
+5.3.1 — Layout
+Escritorio: menú lateral fijo a la izquierda (240 px) + área de contenido a la derecha.
+
+Tablet / móvil: menú hamburguesa que se despliega sobre el contenido.
+
+Encabezado fijo (altura 64 px) siempre visible:
+
+Izquierda: botón de hamburguesa (en móvil) + logo principal (altura 40 px) + texto Inspecciones ARQ 3D.
+
+Centro: título dinámico del módulo activo.
+
+Derecha: indicador de conexión (🟢/🔴) + nombre del usuario + menú desplegable (Perfil, Cerrar sesión).
+
+Pie fijo (altura 40 px) siempre visible:
+
+Texto: Inspecciones ARQ 3D– Desarrollado por Ernesto Daniel Rosa Cobo (Diseñado para la gestión/atención de procesos del INTI).
+
+Enlace discreto: "Acerca de" (abre modal con versión, créditos y política de privacidad).
+
+5.3.2 — Módulos del panel web
+Ícono	Módulo	Rol mínimo requerido
+🏠	Inicio (Dashboard)	Todos
+📋	Inspecciones	Todos
+➕	Nueva inspección	Todos
+🗺️	Mapa general	Todos (con restricciones)
+👥	Usuarios	Solo clave_maestra
+⚙️	Configuración	Todos
+5.3.3 — Paleta y tema
+Hereda de config.js (COLORS.light / COLORS.dark).
+
+Toggle de tema claro/oscuro en Configuración, con persistencia en IndexedDB.
+
+Tipografía: fuente del sistema sans-serif (misma que la app).
+
+Componentes: cards con borde redondeado 12 px, sombra sutil solo en modo claro, botones ≥48 px de alto.
+
+5.4 — MÓDULO 1: INICIO (DASHBOARD)
+5.4.1 — Contenido
+Cards de resumen con contadores en tiempo real (obtenidos del backend al cargar):
+
+Card	Descripción
+Total de inspecciones	Número total de inspecciones en el sistema (según rol)
+Inspecciones del mes	Inspecciones creadas en el mes en curso
+Pendientes de ATANCHA	Inspecciones con estado_atancha = NO
+CSV descargados	Inspecciones con csv_generado = SI
+Correcciones no oficiales	Inspecciones con es_correccion_no_oficial = SI (solo visible a institucional y clave_maestra)
+Usuarios activos	Total de usuarios con activo = SI (solo clave_maestra)
+5.4.2 — Acciones rápidas
+Botón "➕ Nueva inspección" (grande, verde).
+
+Botón "📋 Ver todas las inspecciones".
+
+Botón "🗺️ Abrir mapa general".
+
+Botón "📦 Descarga masiva de CSV" (abre modal para seleccionar rango y descargar ZIP).
+
+5.4.3 — Gráficos simples (opcionales)
+Inspecciones por estado: gráfico de barras horizontales con los top 10 estados.
+
+Inspecciones por mes: gráfico de líneas de los últimos 12 meses.
+
+Distribución por tipo de sujeto productivo: gráfico de torta.
+
+Usar Chart.js vía CDN (ligero).
+
+Los gráficos respetan el tema claro/oscuro.
+
+5.4.4 — Actividad reciente
+Tabla con las últimas 10 inspecciones modificadas o sincronizadas:
+
+ID corto.
+
+Nombre del fichado.
+
+Estado.
+
+Técnico (correo).
+
+Fecha de última modificación.
+
+Estado de sincronización y ATANCHA.
+
+Click en una fila → abre la ficha en modo lectura.
+
+5.5 — MÓDULO 2: INSPECCIONES (LISTADO GENERAL)
+5.5.1 — Estructura de la tabla
+Columna	Contenido	Ancho sugerido
+ID	Primeros 8 caracteres del UUID + tooltip con el completo	100 px
+Fecha inspección	dd/mm/aaaa HH:MM del timestamp_inspeccion	140 px
+Nombre del fichado	Nombre completo o razón social	200 px (truncable con tooltip)
+Cédula / RIF		120 px
+Estado	Estado de Venezuela	120 px
+Municipio		140 px
+Tipo de sujeto		160 px
+Técnico	Correo del creador	180 px
+Estado sync	🟢 Sincronizada / 🔴 Error	100 px
+Estado ATANCHA	🟢 SI con fecha / 🟡 NO	140 px
+CSV	🟢 Descargado con fecha / 🟡 No descargado	140 px
+Corrección	Badge rojo "No oficial" si aplica	100 px
+Acciones	Botones (ver detalle abajo)	160 px
+5.5.2 — Acciones por fila
+👁️ Ver ficha → abre el visor de ficha imprimible (modo lectura).
+
+✏️ Editar → abre el formulario de edición (solo si tiene permisos; si no, botón oculto).
+
+📄 Descargar CSV → descarga el CSV ATANCHA y actualiza csv_generado y fecha_csv.
+
+✅ Marcar ATANCHA → abre modal para confirmar la carga manual a ATANCHA (solo institucional y clave_maestra).
+
+🔴 Ver corrección no oficial → visible solo si existe una corrección no oficial; abre el visor de esa corrección.
+
+5.5.3 — Filtros y búsqueda
+Barra superior con:
+
+Buscador de texto libre (nombre, cédula, ID, predio).
+
+Filtro por Estado (desplegable).
+
+Filtro por Municipio (desplegable dependiente).
+
+Filtro por Tipo de sujeto (desplegable).
+
+Filtro por rango de fechas (desde / hasta).
+
+Filtro por técnico (desplegable, solo clave_maestra).
+
+Filtro por estado ATANCHA (Todos / Pendientes / Cargados).
+
+Filtro por estado CSV (Todos / Descargados / No descargados).
+
+Filtro por corrección (Todos / Solo vigentes / Solo correcciones / Solo no oficiales).
+
+Botón "Limpiar filtros".
+
+Botón "Aplicar filtros" (o filtrado en tiempo real con debounce de 300 ms).
+
+5.5.4 — Paginación y ordenamiento
+Paginación: 25, 50 o 100 filas por página (selector). Por defecto 50.
+
+Ordenamiento: click en el encabezado de cualquier columna alterna ascendente/descendente.
+
+Indicadores: flechas ↑↓ junto al encabezado activo.
+
+Scroll horizontal en pantallas pequeñas.
+
+5.5.5 — Exportación CSV del listado
+Botón "📤 Exportar listado a CSV" (diferente del CSV de coordenadas ATANCHA).
+
+Exporta solo las columnas visibles y las filas filtradas actualmente.
+
+Nombre del archivo: listado_inspecciones_YYYY-MM-DD_HHMMSS.csv.
+
+No modifica ningún estado en el backend (solo descarga).
+
+5.5.6 — Búsqueda por cédula con filtro de estado (NUEVA)
+Acceso: botón destacado "🔍 Buscar por cédula" en la barra superior del módulo Inspecciones.
+
+Comportamiento:
+
+Se abre un modal con:
+
+Selector de estado: desplegable con los estados autorizados del usuario:
+
+Para tecnico: sus estados autorizados (creados + manuales) + opción "Todos mis estados".
+
+Para institucional: todos los estados + "Todos los estados".
+
+Para clave_maestra: todos los estados + "Todos los estados".
+
+Campo de cédula: texto con máscara VE, permite búsqueda parcial.
+
+Botón "Buscar".
+
+La búsqueda devuelve todas las coincidencias en ese estado (aunque no las haya creado el técnico), en modo solo lectura si no es el creador.
+
+Los resultados se muestran en una tabla simplificada:
+
+Nombre del fichado.
+
+Cédula.
+
+Estado / Municipio / Parroquia.
+
+Fecha de la inspección.
+
+Técnico creador.
+
+Botón "Ver ficha".
+
+Botón "Ver en mapa".
+
+Si el técnico no es el creador, aparece un badge gris "Solo lectura".
+
+Si no hay coincidencias: "No se encontraron coincidencias para esa cédula en el estado seleccionado."
+
+Regla de privacidad:
+
+El técnico no puede editar sujetos ajenos, solo verlos.
+
+La regla de visibilidad por estado no se explica al usuario final en la interfaz; se aplica silenciosamente en el filtrado. Se documenta en DECISIONES.md.
+
+5.6 — MÓDULO 3: NUEVA INSPECCIÓN (TRANSCRIPCIÓN PRESENCIAL)
+5.6.1 — Reutilización de componentes
+El formulario de transcripción web reutiliza exactamente los mismos componentes del formulario de la app móvil (Bloque 2).
+
+Se implementa como un módulo compartido en el código (no se duplica lógica).
+
+Diferencias:
+
+Sin GPS en el mapa (solo trazado manual con el mouse).
+
+Sin cámara integrada; se permite subir fotos desde archivo con compresión automática.
+
+Sin PIN (login ya validado).
+
+Sin autoguardado local (se guarda directamente en el backend al confirmar; se puede implementar guardado en localStorage como borrador).
+
+5.6.2 — Flujo de transcripción
+El usuario abre "Nueva inspección" desde el menú.
+
+Se despliega el formulario SPAP completo (secciones 1 a 9), idéntico al de la app.
+
+El usuario llena los datos.
+
+En el mapa (Sección 8), puede:
+
+Trazar manualmente con el mouse los vértices del polígono.
+
+Ingresar coordenadas UTM manualmente vértice por vértice (útil si el técnico trajo coordenadas en papel).
+
+Pegar una lista de coordenadas en formato E,N por línea.
+
+Subir fotos desde archivo (con sello que dice Foto cargada desde oficina).
+
+Al pulsar "Guardar inspección", se valida todo y se envía al backend.
+
+El backend escribe la fila en la hoja INSPECCIONES.
+
+Se muestra mensaje de éxito y se redirige al listado.
+
+5.6.3 — Ingreso manual de coordenadas UTM
+Acceso: dentro de la Sección 8 del formulario, botón "➕ Agregar vértice manualmente" o "📋 Pegar lista de coordenadas".
+
+Modal "Agregar vértice manual":
+
+Lote: selector (Lote 1, Lote 2, o "+ Nuevo lote").
+
+Este (E): numérico entero.
+
+Norte (N): numérico entero.
+
+Zona UTM: desplegable (18N, 19N, 20N, 21N), autodetectado por defecto.
+
+Botón "Agregar".
+
+Modal "Pegar lista de coordenadas":
+
+Lote: selector.
+
+Área de texto con una coordenada por línea en formato E,N o E;N o E[N]N.
+
+Parseo automático con validación por línea.
+
+Botón "Cargar vértices" → añade todos los vértices al lote seleccionado en el orden pegado.
+
+Se muestra un resumen: "Se cargaron N vértices. El último punto (0) se generará automáticamente al cerrar el lote."
+
+5.6.4 — Subida de fotos desde archivo
+Acceso: dentro del contexto de cada lote, botón "📸 Subir foto".
+
+Comportamiento:
+
+Permite seleccionar uno o varios archivos de imagen (accept="image/*").
+
+La compresión automática se aplica igual que en la app móvil (máx. 1600 px, calidad 0.7, <300 KB).
+
+El sello forense se incrusta con:
+
+Fecha y hora actuales (del servidor o del cliente, según configuración).
+
+Coordenadas UTM del centroide del lote al que se asocia la foto (no del punto exacto, ya que la foto no se tomó en campo).
+
+Aclaración visible en el sello: Foto cargada desde oficina (para distinguir de las de campo).
+
+Se registra en la columna origen_foto = OFICINA.
+
+Límite de 20 fotos por inspección (igual que en campo).
+
+5.6.5 — Borrador local (opcional, recomendado)
+Mientras el usuario llena el formulario web, se guarda un borrador en localStorage cada 10 s.
+
+Si el usuario cierra el navegador sin guardar, al volver a "Nueva inspección" se le ofrece recuperar el borrador.
+
+Los borradores se eliminan al guardar la inspección exitosamente.
+
+5.6.6 — Validaciones idénticas
+Se aplican todas las validaciones del Bloque 2 sin excepción (obligatorios, formatos, reglas de superficie, bloqueo del 100 %, etc.).
+
+Los mensajes de error se muestran igual que en la app.
+
+5.7 — MÓDULO 4: VISOR DE FICHA IMPRIMIBLE
+5.7.1 — Acceso
+Desde el listado (botón 👁️ Ver ficha).
+
+Desde el mapa general (popup → "Ver ficha técnica").
+
+Desde la búsqueda por cédula (botón "Ver ficha").
+
+Desde el dashboard (click en una fila de actividad reciente).
+
+5.7.2 — Estructura del documento
+Formato: hoja A4 vertical, vista previa tipo documento (no formulario editable), con estilos CSS @media print optimizados para ahorro de papel.
+
+Encabezado (sin logo, solo texto):
+
+text
+┌──────────────────────────────────────────────────────────────────┐
+│                                                                  │
+│           FICHA DE CARACTERIZACIÓN                               │
+│           DEL SUJETO INSPECCIONADO                               │
+│                                                                  │
+│           (NOMBRE Y CÉDULA DEL FICHADO)                          │
+│                                                                  │
+│           Sistema Inspecciones ARQ 3D                            │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+Cuerpo del documento (secciones 1 a 9):
+
+Cada sección se renderiza como una tabla limpia (sin desplegables, sin checkboxes, sin colores de fondo). Los campos multivalor se deserializan y se muestran como subtablas:
+
+Sección 1: tabla de dos columnas (Campo | Valor).
+
+Sección 2: tabla de dos columnas.
+
+Sección 3: tabla de dos columnas; los campos de múltiples valores se muestran separados por comas.
+
+Sección 4: subtabla por cada sub-bloque:
+
+4.1 Infraestructuras: tabla con columnas Tipo | Materiales | Condición | Servicios | Existente | Deseado | Área (m²) | Propósito.
+
+4.2 Riegos: tabla con Método | Condición | Cantidad | Área (m²).
+
+4.3 Maquinaria: tabla con Tipo | Condición | Cantidad | Área (m²).
+
+Sección 5: subtablas por cada sub-bloque:
+
+5.1 Relieve: lista de valores.
+
+5.2 Pendiente: lista de valores.
+
+5.3 Vialidad: tabla.
+
+5.4 Cuerpos de agua: tabla.
+
+5.5 Vegetación: tabla.
+
+5.6 Clase de suelo: tabla con Clase | Área (ha) | Sector | Observación (multiselección).
+
+Sección 6:
+
+6.1 Manejo: técnica y sistema (valores separados por comas).
+
+6.2 Rubros vegetales: tabla con Rubro | Existente Cant. | Existente ha | Existente % | Deseado Cant. | Deseado ha | Deseado % | Manejo | Observación.
+
+6.3 Producción animal: tabla con Categoría | Propósito | Existente Cant. | Deseado Cant. | Superficie (ha) | Observación.
+
+Sección 7: cuadro de superficie (tabla de 3 columnas: Concepto | Superficie (ha) | %) + preguntas abiertas con sus respuestas en párrafos.
+
+Sección 8 (Mapa):
+
+Resumen de lotes: Lote | Vértices | Área (m²) | Área (ha).
+
+Mapa estático con los polígonos renderizados (imagen PNG generada con Leaflet + html2canvas o similar, embebida en el documento).
+
+Coordenadas UTM del centroide del predio.
+
+Sección 9 (Observaciones): párrafo con el texto completo.
+
+Pie del documento (sin logo, solo texto):
+
+text
+────────────────────────────────────────────────────────────────────
+Ficha generada por Inspecciones ARQ 3D — Para el Instituto Nacional de Tierras
+Inspecciones ARQ 3D– Desarrollado por Ernesto Daniel Rosa Cobo (Diseñado para la gestión/atención de procesos del INTI)
+Inspección realizada por: <nombre del técnico> (<correo del técnico>)
+Fecha de inspección: dd/mm/aaaa HH:MM:SS
+ID de inspección: <id_inspeccion>
+
+Firma del productor: ___________________________
+
+Firma del técnico: ___________________________
+5.7.3 — Espacio para firmas (físicas)
+No se captura firma digital.
+
+El documento incluye dos líneas físicas para firmar a mano después de imprimir:
+
+Firma del productor: ___________________________
+
+Firma del técnico: ___________________________
+
+El espacio es suficiente para una firma manuscrita visible (≈60 px de alto).
+
+5.7.4 — Estilos de impresión (@media print)
+Márgenes: 1.5 cm en todos los lados.
+
+Fuente: serif legible (Times New Roman o Georgia) 10–11 pt para ahorro de papel.
+
+Sin colores de fondo (todo en blanco y negro).
+
+Sin bordes gruesos; líneas finas para separar secciones.
+
+Salto de página automático entre secciones largas para evitar cortes feos.
+
+Encabezado y pie repetidos en cada página (usando @page con @top-center / @bottom-center o equivalente en navegadores que lo soportan; fallback a thead repetido en tablas largas).
+
+Botón "🖨️ Imprimir" en la esquina superior derecha (visible solo en pantalla, oculto al imprimir).
+
+Botón "📄 Descargar PDF" que usa window.print() con la opción "Guardar como PDF" del navegador, o jsPDF + html2canvas si se requiere más control.
+
+5.7.5 — Vista de correcciones no oficiales
+Si la inspección tiene correcciones no oficiales:
+
+En la parte superior del visor, se muestra un banner rojo:
+
+⚠️ "Esta inspección tiene N corrección(es) no oficial(es). La versión vigente es la original. Puede consultar las correcciones con el botón de abajo."
+
+Botón "🔴 Ver correcciones no oficiales" que abre un selector con todas las correcciones disponibles (fecha, editor, motivo).
+
+Al seleccionar una corrección, el visor cambia al modo corrección:
+
+Banner rojo permanente: "Está viendo una corrección no oficial. No es la versión vigente."
+
+Botón "Volver a la versión vigente".
+
+La impresión de una corrección no oficial incluye marca de agua diagonal en todas las páginas: CORRECCIÓN NO OFICIAL.
+
+5.7.6 — Botones de acción del visor
+Botón	Acción	Visible para
+🖨️ Imprimir	Abre diálogo de impresión	Todos
+📄 Descargar PDF	Genera PDF	Todos
+📤 Descargar CSV	Descarga el CSV ATANCHA	Todos
+✅ Marcar ATANCHA	Abre modal para marcar la carga manual	institucional y clave_maestra
+✏️ Editar	Abre el formulario de edición (con permisos)	Creador o clave_maestra
+🗺️ Ver en mapa	Abre el mapa general con foco en el predio	Todos
+← Volver	Regresa al listado	Todos
+5.8 — MÓDULO 5: MAPA GENERAL
+5.8.1 — Acceso y layout
+Acceso: menú lateral 🗺️.
+
+Layout: mapa a pantalla completa con panel lateral (opcional) para filtros.
+
+Encabezado del módulo con título Mapa general + botón "🔍 Filtros".
+
+5.8.2 — Contenido según rol
+Rol	Polígonos visibles
+tecnico	Solo los de los estados donde haya creado inspecciones + estados autorizados manualmente
+institucional	Todos los polígonos (solo lectura, alcance nacional)
+clave_maestra	Todos los polígonos sincronizados desde la nube, sin restricción
+5.8.3 — Toggle "Ver todas" (solo clave maestra)
+Por defecto: apagado para evitar cargar miles de polígonos.
+
+Al activarlo: advertencia "Cargar todos los polígonos puede tardar. ¿Desea continuar?".
+
+Si el usuario confirma, se cargan todos los polígonos de la institución.
+
+Clustering obligatorio para evitar saturación visual con miles de polígonos.
+
+5.8.4 — Popup de polígono (al hacer click)
+Contenido:
+
+Nombre del fichado (título).
+
+Cédula / RIF.
+
+Estado / Municipio / Parroquia.
+
+Teléfono (si existe).
+
+Correo (si existe).
+
+Naturaleza: NATURAL / JURÍDICA / RED (si es RED, mostrar el nombre y tipo de red).
+
+Tipo de documento jurídico (si aplica).
+
+Fecha de la inspección.
+
+Técnico creador (correo).
+
+Área del predio (ha).
+
+Botón "📋 Ver ficha técnica" → abre el visor de ficha.
+
+Botón "✖️ Cerrar" → cierra el popup.
+
+Diseño: card flotante de ~320 px de ancho, con cabecera verde institucional y cuerpo blanco/gris. Los botones al pie: verde para "Ver ficha técnica", gris para "Cerrar".
+
+5.8.5 — Filtros del mapa general
+Por estado (desplegable).
+
+Por municipio (desplegable dependiente).
+
+Por rango de fechas.
+
+Por técnico (solo clave_maestra).
+
+Por estado de sincronización (sincronizada / error).
+
+Por estado ATANCHA (SI / NO).
+
+Botón "Limpiar filtros".
+
+Botón "Centrar en Venezuela".
+
+5.8.6 — Rendimiento
+Clustering con Leaflet.markercluster o equivalente.
+
+Lazy loading de polígonos por bounding box visible.
+
+Si el usuario hace mucho zoom-out, se muestran solo los clusters, no los polígonos individuales.
+
+Si hay más de 500 polígonos visibles, se muestra un mensaje: "Hay N polígonos en esta vista. Acerque el zoom para ver detalles."
+
+5.8.7 — Base cartográfica
+Teselas satelitales de Esri World Imagery (en línea).
+
+Toggle de capas:
+
+Satélite (por defecto).
+
+Calles (OpenStreetMap).
+
+Híbrido (satélite + etiquetas).
+
+Atribución obligatoria visible.
+
+5.9 — MÓDULO 6: CONTROL ATANCHA Y CSV
+5.9.1 — Descarga del CSV (por inspección)
+Acceso: botón "📄 Descargar CSV" en el listado, en el visor de ficha, o en el popup del mapa.
+
+Comportamiento:
+
+Se genera el archivo con el nombre <NOMBRE_Y_CEDULA_DEL_FICHADO>.csv (ver Bloque 3, §3.9.2).
+
+Se descarga al dispositivo del usuario.
+
+Se llama al backend marcar_csv_generado para actualizar:
+
+csv_generado = SI
+
+fecha_csv = ahora()
+
+Toast: "CSV descargado correctamente. Se ha marcado como exportado."
+
+5.9.2 — Descarga masiva de CSV (ZIP)
+Acceso: botón "📦 Descargar CSV masivo" en el dashboard o en el listado.
+
+Comportamiento:
+
+Se abre un modal para seleccionar:
+
+Rango de fechas (desde / hasta).
+
+Estados (multi-selección).
+
+Técnico (solo clave_maestra).
+
+Solo inspecciones pendientes de CSV (checkbox, recomendado).
+
+Botón "Descargar ZIP".
+
+La app genera un archivo ZIP con un CSV por cada inspección seleccionada.
+
+Límite: 100 inspecciones por descarga (para evitar archivos demasiado pesados).
+
+Al finalizar, se actualiza csv_generado = SI y fecha_csv = ahora() para todas las inspecciones incluidas.
+
+Toast: "Se descargaron N archivos CSV en un ZIP."
+
+Librería: JSZip vía CDN.
+
+5.9.3 — Marcar carga a ATANCHA (manual)
+Acceso: botón "✅ Marcar ATANCHA" en el listado, en el visor de ficha, o en el popup del mapa.
+
+Comportamiento:
+
+Se abre un modal con:
+
+Confirmación explícita: "¿Confirma que esta inspección fue cargada al sistema ATANCHA?"
+
+Campo opcional: número de referencia o folio de ATANCHA (texto libre, máx. 50 caracteres).
+
+Checkbox obligatorio: "Confirmo que he realizado la carga manual en ATANCHA."
+
+Al confirmar, se llama al backend marcar_atancha que actualiza:
+
+estado_atancha = SI
+
+fecha_carga_atancha = ahora()
+
+usuario_carga_atancha = correo del usuario autenticado
+
+Toast: "Inspección marcada como cargada a ATANCHA el dd/mm/aaaa HH:MM."
+
+El estado se refleja inmediatamente en el listado y en el dashboard.
+
+5.9.4 — Desmarcar carga a ATANCHA (solo clave maestra)
+En el modal de marcado, si el usuario es clave_maestra y la inspección ya está marcada, se muestra el botón "Desmarcar carga a ATANCHA".
+
+Al pulsarlo, se abre un modal con motivo obligatorio (texto libre).
+
+Se registra en un log de auditoría (timestamp, correo, motivo).
+
+5.9.5 — Filtro y visualización de estados
+En el listado, la columna "Estado ATANCHA" muestra:
+
+🟢 SI con tooltip dd/mm/aaaa HH:MM por <correo>.
+
+🟡 NO con tooltip Pendiente de carga manual.
+
+En el visor de ficha, sección administrativa al pie:
+
+text
+Estado ATANCHA: CARGADA el dd/mm/aaaa HH:MM
+Usuario que marcó: <correo>
+Referencia: <folio si existe>
+
+Estado CSV: DESCARGADO el dd/mm/aaaa HH:MM
+5.10 — MÓDULO 7: GESTIÓN DE USUARIOS (SOLO CLAVE MAESTRA)
+5.10.1 — Listado de usuarios
+Acceso: menú lateral 👥 (solo visible para clave_maestra).
+
+Tabla de usuarios:
+
+Columna	Contenido
+Nombre	Nombre completo
+Correo	Email
+Cédula	
+Rol	tecnico / institucional / clave_maestra
+Estado	🟢 Activo / 🔴 Inactivo
+Estados autorizados	Lista de estados (creados + manuales)
+Último login	dd/mm/aaaa HH:MM
+Fecha de registro	dd/mm/aaaa
+Acciones	Botones (ver abajo)
+Acciones por fila:
+
+✏️ Editar → modal con: nombre, cédula, rol, activo, estados autorizados manuales.
+
+🔑 Resetear contraseña → envía correo con nueva contraseña temporal generada automáticamente.
+
+🔒 Resetear PIN → invalida el PIN actual del usuario; el usuario deberá configurar uno nuevo en la app móvil.
+
+🚫 Desactivar / ✅ Activar → toggle de activo = SI / NO.
+
+🗑️ Eliminar (con confirmación doble) → elimina al usuario permanentemente (solo si no tiene inspecciones asociadas; si las tiene, se debe desactivar en lugar de eliminar).
+
+5.10.2 — Crear nuevo usuario
+Acceso: botón "➕ Nuevo usuario" en la parte superior del listado.
+
+Modal con:
+
+Nombre completo (obligatorio).
+
+Cédula (obligatorio, formato VE).
+
+Correo (obligatorio, único).
+
+Rol (desplegable: tecnico / institucional / clave_maestra).
+
+Estados autorizados manualmente (multi-selección de estados de Venezuela; opcional).
+
+Contraseña inicial (se puede generar automáticamente con botón 🎲).
+
+Checkbox: "Enviar correo de bienvenida con las credenciales" (recomendado).
+
+Botón "Crear usuario".
+
+Al confirmar:
+
+Se llama al backend registrar_usuario (adaptado para clave maestra que crea cualquier rol).
+
+Se envía correo de bienvenida si se marcó.
+
+El usuario queda activo por defecto.
+
+5.10.3 — Autorización manual de estados adicionales
+Funcionalidad clave: un usuario clave_maestra puede otorgar a un técnico acceso de lectura a estados adicionales sin que ese técnico haya creado inspecciones allí.
+
+Acceso: botón "🌎 Autorizar estados" en la fila del usuario.
+
+Comportamiento:
+
+Se abre un modal con:
+
+Lista de todos los estados de Venezuela con checkboxes.
+
+Los estados ya autorizados (por creación propia o manual) aparecen marcados como "Automático" (no editables).
+
+Los estados autorizados manualmente aparecen como "Manual" (editables, se pueden quitar).
+
+Al guardar, se actualiza la columna estados_autorizados_manual en la hoja SEGURIDAD.
+
+Toast: "Estados autorizados actualizados para <nombre>."
+
+5.10.4 — Auditoría de accesos
+Tabla con las últimas 50 acciones de cada usuario (login, edición, marcado ATANCHA, etc.).
+
+Datos: timestamp, acción, detalle, IP.
+
+Solo visible para clave_maestra.
+
+5.11 — MÓDULO 8: CONFIGURACIÓN
+5.11.1 — Preferencias del usuario
+Acceso: menú lateral ⚙️.
+
+Secciones:
+
+Tema: toggle Claro / Oscuro / Automático (según preferencia del sistema).
+
+Idioma: Español venezolano (único disponible; deshabilitado).
+
+Notificaciones:
+
+Activar/desactivar notificaciones del navegador.
+
+Activar/desactivar notificaciones de sincronización.
+
+Cuenta:
+
+Ver nombre, correo, cédula, rol.
+
+Botón "Cambiar contraseña" (solicita contraseña actual + nueva + confirmación).
+
+Botón "Cerrar sesión en todos los dispositivos" (invalida el token actual en el backend).
+
+Acerca de:
+
+Versión de la app.
+
+Crédito obligatorio completo.
+
+Enlace a DECISIONES.md (si está publicado).
+
+Política de privacidad.
+
+5.11.2 — Configuración del sistema (solo clave maestra)
+% legal de reserva: campo numérico editable (por defecto 10 %).
+
+Límite de fotos por inspección: por defecto 20.
+
+Días de sesión: por defecto 7.
+
+Tamaño máximo de foto: por defecto 1600 px / 300 KB.
+
+Estados activos del sistema (para futuras ampliaciones).
+
+Log de auditoría (ver §5.10.4).
+
+5.12 — CORRECCIONES NO OFICIALES: FLUJO COMPLETO
+5.12.1 — Cuándo se generan
+Cuando un usuario con rol clave_maestra edita una inspección que no fue creada por él.
+
+Al guardar la edición, el backend crea una fila nueva con:
+
+es_correccion = SI
+
+es_correccion_no_oficial = SI
+
+motivo_correccion = <texto obligatorio>
+
+correo_editor = <correo de la clave maestra>
+
+numero_correccion = <siguiente número>
+
+5.12.2 — Visualización en el panel web
+En el listado, la fila de la inspección original muestra un badge rojo junto al ID: 🔴 Corrección no oficial.
+
+En el visor de ficha de la inspección original, se muestra un banner rojo con el número de correcciones no oficiales y botón "🔴 Ver correcciones no oficiales".
+
+Al pulsar el botón, se abre un modal con:
+
+Lista de correcciones no oficiales (fecha, editor, motivo).
+
+Botón "Ver esta corrección" por cada una.
+
+Botón "Ver diferencias con la versión vigente" (opcional; muestra un diff lado a lado de los campos modificados).
+
+5.12.3 — Modal "Ver corrección no oficial"
+Se abre el visor de ficha en modo corrección (ver §5.7.5).
+
+Banner rojo permanente: "Está viendo una corrección no oficial. No es la versión vigente.".
+
+Botón "Volver a la versión vigente".
+
+5.12.4 — Edición de correcciones no oficiales
+Solo la clave_maestra que la creó (o cualquier otra clave_maestra) puede editar una corrección no oficial.
+
+Al editar una corrección no oficial, se crea otra corrección no oficial con numero_correccion incrementado y motivo_correccion obligatorio nuevo.
+
+Las correcciones no oficiales nunca reemplazan la vigente; solo se acumulan para consulta.
+
+5.12.5 — Qué ve el usuario institucional
+El usuario institucional ve el badge rojo y puede ver las correcciones no oficiales, pero no puede editarlas.
+
+El usuario tecnico no ve las correcciones no oficiales de inspecciones ajenas (solo las suyas propias, si es que existen, lo cual es raro porque un técnico no puede editar ajenas).
+
+5.12.6 — Impresión de correcciones no oficiales
+La impresión de una corrección no oficial incluye marca de agua diagonal en cada página: CORRECCIÓN NO OFICIAL.
+
+En el pie, se añade:
+
+text
+Corrección no oficial — Motivo: <texto>
+Corrector: <nombre> (<correo>)
+Fecha de corrección: dd/mm/aaaa HH:MM:SS
+5.13 — REGLAS DE VISIBILIDAD Y FILTRADO POR ESTADO
+5.13.1 — Regla general (recordatorio del Bloque 1)
+Técnico: ve solo las inspecciones de los estados donde haya creado al menos una + estados autorizados manualmente.
+
+Institucional: ve todas las inspecciones de todos los estados.
+
+Clave maestra: ve absolutamente todo.
+
+5.13.2 — Aplicación silenciosa
+El filtrado por estado se aplica automáticamente en el backend (endpoint listarInspecciones).
+
+El frontend recibe solo los registros autorizados.
+
+No se muestra un mensaje al usuario explicando por qué no ve ciertas inspecciones (para no revelar la lógica interna).
+
+Se documenta en DECISIONES.md y en el módulo Usuarios (para que la clave maestra lo entienda).
+
+5.13.3 — Búsqueda por cédula (recordatorio)
+Para tecnico: búsqueda restringida a sus estados autorizados.
+
+Para institucional: búsqueda en todos los estados.
+
+Para clave_maestra: búsqueda en todos los estados, sin restricción.
+
+Los resultados ajenos se muestran en solo lectura (badge gris "Solo lectura").
+
+5.14 — PERSISTENCIA Y SINCRONIZACIÓN DEL PANEL WEB
+5.14.1 — Persistencia
+El panel web no tiene IndexedDB como la app móvil.
+
+Solo guarda en localStorage:
+
+Token de sesión (con expiración de 7 días si "Recordar sesión" está marcado).
+
+Preferencia de tema.
+
+Filtros aplicados del listado (opcional).
+
+Borrador de "Nueva inspección" (opcional, ver §5.6.5).
+
+No almacena inspecciones localmente; siempre las lee del backend.
+
+5.14.2 — Sincronización
+El panel web siempre requiere conexión para funcionar.
+
+Si se pierde la conexión:
+
+Se muestra un banner superior: "⚠️ Sin conexión. Los cambios no se guardarán hasta que se restablezca la conexión."
+
+Los formularios en edición conservan el estado local para no perder datos (en localStorage).
+
+Al reconectar, se puede reenviar el formulario o descartarlo.
+
+5.14.3 — Manejo de errores del backend
+Si el backend devuelve un error (ok: false), se muestra un modal con:
+
+El mensaje legible.
+
+El código de error (con tooltip explicativo).
+
+Botón "Reintentar".
+
+Botón "Cerrar".
+
+Si el error es TOKEN_EXPIRADO → redirige al login.
+
+Si el error es PERMISO_DENEGADO → mensaje "No tiene permisos para realizar esta acción.".
+
+5.15 — CRITERIOS DE ACEPTACIÓN DEL BLOQUE 5
+Al finalizar el Bloque 5, el sistema debe cumplir todos estos puntos:
+
+✅ El panel web se llama Inspecciones ARQ 3D en el encabezado y en todos los títulos.
+
+✅ El crédito obligatorio "Inspecciones ARQ 3D– Desarrollado por Ernesto Daniel Rosa Cobo (Diseñado para la gestión/atención de procesos del INTI)" aparece en el pie del panel web.
+
+✅ El nombre "INTI" solo aparece en el crédito y en el pie de la ficha impresa; nunca en encabezados de módulos ni títulos de pantalla.
+
+✅ El login es solo con correo + contraseña (sin PIN).
+
+✅ La recuperación de contraseña funciona con asunto Clave de acceso — Inspecciones ARQ 3D.
+
+✅ El panel web tiene los 8 módulos: Inicio, Inspecciones, Nueva inspección, Visor de ficha (modal), Mapa general, Control ATANCHA/CSV (integrado), Usuarios (solo clave maestra), Configuración.
+
+✅ El dashboard muestra los 6 contadores definidos + actividad reciente + gráficos.
+
+✅ El listado de inspecciones tiene los 13 columnas definidas + filtros + paginación + ordenamiento.
+
+✅ La búsqueda por cédula con filtro de estado funciona con restricciones por rol y modo solo lectura para ajenas.
+
+✅ El formulario de transcripción reutiliza los componentes del formulario de la app móvil.
+
+✅ El ingreso manual de coordenadas UTM funciona (vértice por vértice y pegado masivo).
+
+✅ La subida de fotos desde archivo funciona con compresión y sello Foto cargada desde oficina.
+
+✅ El visor de ficha imprimible tiene el encabezado exacto (FICHA DE CARACTERIZACIÓN DEL SUJETO INSPECCIONADO + (NOMBRE Y CÉDULA DEL FICHADO) + Sistema Inspecciones ARQ 3D), sin logos.
+
+✅ El pie de la ficha impresa tiene el crédito + Para el Instituto Nacional de Tierras + técnico + fecha + ID + espacio para firmas físicas.
+
+✅ El CSS @media print está optimizado para ahorro de papel (márgenes 1.5 cm, fuente 10–11 pt, sin colores).
+
+✅ Los botones del visor de ficha funcionan: Imprimir, Descargar PDF, Descargar CSV, Marcar ATANCHA, Editar, Ver en mapa, Volver.
+
+✅ El mapa general filtra por rol (técnico / institucional / clave maestra) y tiene toggle "Ver todas" solo para clave maestra.
+
+✅ El popup de polígono muestra todos los datos definidos + botones "Ver ficha técnica" / "Cerrar".
+
+✅ El clustering funciona con miles de polígonos.
+
+✅ La descarga de CSV por inspección funciona y marca csv_generado + fecha_csv.
+
+✅ La descarga masiva de CSV en ZIP funciona con límite de 100.
+
+✅ El marcado manual de ATANCHA funciona con confirmación, checkbox obligatorio, campo opcional de folio, y registro de usuario + fecha.
+
+✅ El desmarcado de ATANCHA funciona solo para clave maestra con motivo obligatorio.
+
+✅ El listado de usuarios funciona (solo clave maestra) con las 9 columnas y las 5 acciones.
+
+✅ La creación de usuarios funciona con todos los roles y envío opcional de correo de bienvenida.
+
+✅ La autorización manual de estados funciona y actualiza estados_autorizados_manual.
+
+✅ La auditoría de accesos funciona (últimas 50 acciones por usuario).
+
+✅ La configuración funciona: tema, notificaciones, cuenta, cambio de contraseña, cierre de sesión global.
+
+✅ La configuración del sistema (clave maestra) funciona: % reserva, límites, etc.
+
+✅ Las correcciones no oficiales se generan al editar ajenas con rol clave maestra, con motivo_correccion obligatorio.
+
+✅ El badge rojo y el botón "Ver corrección no oficial" funcionan en listado y visor.
+
+✅ La impresión de correcciones no oficiales incluye marca de agua diagonal.
+
+✅ La regla de visibilidad por estado se aplica silenciosamente en el backend.
+
+✅ El panel web requiere conexión y muestra banner si se pierde.
+
+✅ El manejo de errores del backend funciona con modal de reintento.
+
+✅ DECISIONES.md documenta la lógica de visibilidad por estado, el % legal de reserva, y cualquier otra decisión no cubierta.
+
+5.16 — RESUMEN DEL PROMPT MAESTRO COMPLETO
+Con este Bloque 5 se completan los 5 bloques que conforman el Prompt Maestro Definitivo para Google AI Studio:
+
+Bloque	Contenido	Estado
+Bloque 1	Contexto general, arquitectura, identidad visual, roles y seguridad	✅ Cerrado
+Bloque 2	App de campo: formulario SPAP (9 secciones, serialización, catálogos)	✅ Cerrado
+Bloque 3	Módulo de mapa: trazado dual, lotes múltiples, cámara forense, CSV ATANCHA	✅ Cerrado
+Bloque 4	Arquitectura offline-first, sincronización, backend Apps Script, esquemas de datos	✅ Cerrado
+Bloque 5	Panel web institucional, visor de ficha, gestión de usuarios, control ATANCHA/CSV, mapa general, correcciones no oficiales	✅ Cerrado
+5.16.1 — Instrucción final al modelo de IA
+INSTRUCCIÓN FINAL: Has recibido los 5 bloques completos del sistema Inspecciones ARQ 3D. Ahora debes:
+
+Leer los 5 bloques completos antes de generar una sola línea de código.
+
+Generar la estructura de archivos del proyecto completa, con todos los archivos necesarios (HTML, CSS, JS, JSON, config, backend Apps Script).
+
+Implementar cada módulo respetando las especificaciones de los 5 bloques.
+
+Documentar en DECISIONES.md cualquier decisión no cubierta por los bloques.
+
+Documentar en ESQUEMA_DATOS.md el esquema completo de las hojas y los formatos de serialización.
+
+Incluir comentarios en español en el código explicando las partes críticas.
+
+Generar el README.md con instrucciones de instalación, configuración de Google Cloud (Apps Script), despliegue de la PWA y uso del panel web.
+
+Respetar la identidad del proyecto: nombre Inspecciones ARQ 3D, desarrollador Ernesto Daniel Rosa Cobo, sistema destino SPAP, y la regla de que "INTI" solo aparece en el crédito obligatorio y en el pie de la ficha impresa.
+
+No omitir ninguna funcionalidad descrita en los 5 bloques.
+
+Cualquier ambigüedad debe resolverse eligiendo la opción más robusta y documentándola en DECISIONES.md.
+
+5.16.2 — Checklist de entrega
+El proyecto entregado por Google AI Studio debe incluir:
+
+□ index.html — Punto de entrada de la PWA.
+□ app.js — Lógica principal de la PWA.
+□ config.js — Configuración global (ya definida en Bloque 1).
+□ sw.js — Service Worker (caché de app shell, catálogos y teselas).
+□ manifest.json — Manifiesto PWA.
+□ css/styles.css — Estilos globales (o Tailwind vía CDN).
+□ js/ — Carpeta con módulos ES:
+js/auth.js — Login, PIN, recuperación.
+
+js/formulario.js — Formulario SPAP (9 secciones).
+
+js/mapa.js — Módulo de mapa, trazado, cámara.
+
+js/sync.js — Cola de sincronización, IndexedDB.
+
+js/catalogos.js — Carga y caché de catálogos.
+
+js/csv.js — Generación del CSV ATANCHA.
+
+js/utils.js — Utilidades (serialización, validaciones, sanitización).
+
+js/panel/ — Módulos del panel web:
+
+dashboard.js
+
+listado.js
+
+visor.js
+
+mapa_general.js
+
+usuarios.js
+
+configuracion.js
+
+□ backend/Codigo.gs — Backend de Apps Script completo.
+□ backend/appsscript.json — Manifiesto de Apps Script.
+□ docs/README.md — Instrucciones de instalación y despliegue.
+□ docs/DECISIONES.md — Decisiones de diseño no cubiertas por los bloques.
+□ docs/ESQUEMA_DATOS.md — Esquema completo de hojas y formatos de serialización.
+□ docs/MANUAL_USUARIO.md — Manual de uso para técnicos y personal institucional (opcional, recomendado).
+🚦 FIN DEL BLOQUE 5 Y DEL PROMPT MAESTRO
+El Prompt Maestro Definitivo está completo. Los 5 bloques cubren el 100 % de las especificaciones del sistema Inspecciones ARQ 3D y están listos para ser entregados a Google AI Studio para el desarrollo.
+
+Instrucción final al usuario (Ernesto Daniel Rosa Cobo): copia los 5 bloques íntegros (desde el Bloque 1 hasta este Bloque 5) y pégalos en Google AI Studio en una sola conversación. El modelo generará la aplicación completa. Si necesitas ajustes posteriores, puedes volver a este hilo y los incorporamos al prompt maestro.
+
+-------------------------------------------------------------
+
+
+    
